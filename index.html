@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AACN Program Explorer</title>
+<meta name="description" content="Explore AACN annual survey data, 2002-2025: enrollment, graduates, programs and applications turned away in entry-level BSN, RN-to-BSN, master's, DNP and PhD nursing programs.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:opsz@8..60&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--color-fg:light-dark(#16181d,#eceef2);--color-fg-muted:light-dark(#5c6270,#a2a8b4);--color-bg:light-dark(#ffffff,#121417);
+--color-panel:light-dark(#f7f8fa,#1a1d22);--color-border-line:light-dark(#e1e4ea,#2c3038);
+--cds-text-secondary:light-dark(#5c6270,#a2a8b4);--cds-chart-grid:light-dark(#eceef2,#262a31);--cds-chart-axis:light-dark(#c8ccd4,#3a3f48);
+--cds-chart-reference:light-dark(#8a909c,#7a808c);--cds-surface-popover:light-dark(#ffffff,#1f2329);--cds-border:light-dark(#d6dae1,#353a43);
+--cds-shadow-popover:0 6px 24px rgba(0,0,0,.14);--cds-radius:10px;
+--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:12px;--cds-gap-lg:20px;--cds-pad-lg:20px;
+--cds-font-size-caption:13px;--cds-font-size-body:16px;--cds-font-size-heading:18px;--cds-font-size-title:clamp(26px,4vw,36px);--cds-font-weight-medium:600;
+--font-anthropic-sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--font-anthropic-serif:"Source Serif 4",Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-bg);color:var(--color-fg);font:16px/1.5 var(--font-anthropic-sans);overflow-x:clip}
+.ax-page{max-width:1180px;margin:0 auto;padding:clamp(16px,3vw,40px) max(4vw,14px)}
+.dash-select{font:inherit;font-size:15px;min-height:40px;padding:6px 32px 6px 10px;border:1px solid var(--color-border-line);border-radius:8px;color:var(--color-fg);background-color:var(--color-bg);appearance:none;
+background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+.dash-select:disabled{opacity:.45}
+button:focus-visible,.dash-select:focus-visible{outline:3px solid #257de0;outline-offset:2px}
+.ax-pagefoot{font-size:13px;color:var(--color-fg-muted);margin-top:24px}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+(function(){
+  const DEF = {measure:'enrollment', scale:'lin'};
+  let params = JSON.parse(JSON.stringify(DEF));
+  const calcs = {}, draws = {}, ons = [];
+  let rows = null, ready = false;
+  function parse(t){
+    const recs = []; let rec = [], f = '', q = false;
+    for (let i = 0; i < t.length; i++) {
+      const c = t[i];
+      if (q) { if (c === '"') { if (t[i+1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+      else if (c === '"') q = true;
+      else if (c === ',') { rec.push(f); f = ''; }
+      else if (c === '\n') { rec.push(f); recs.push(rec); rec = []; f = ''; }
+      else if (c !== '\r') f += c;
+    }
+    if (f !== '' || rec.length) { rec.push(f); recs.push(rec); }
+    const h = recs.shift();
+    return recs.filter(r => r.length === h.length).map(r => { const o = {}; h.forEach((k, i) => o[k] = r[i]); return o; });
+  }
+  function data(id){
+    if (id === 'aacn') return rows ? {status:'ok', data:rows} : {status:'loading', data:[]};
+    const c = calcs[id]; if (!c) return {status:'missing', data:[]};
+    if (!rows) return {status:'loading', data:null};
+    const key = JSON.stringify(params);
+    if (!c._cache || c._key !== key) { c._cache = c.fn(rows); c._key = key; }
+    return {status:'ok', data:c._cache};
+  }
+  function runDraw(n){ document.querySelectorAll('[data-draw="'+n+'"]').forEach(el => { try { draws[n](el); } catch (e) { console.error(n, e); } }); }
+  function rerun(){ if (!ready) return; ons.forEach(f => { try { f(); } catch (e) { console.error(e); } }); for (const n in draws) runDraw(n); }
+  window.dash = {
+    colors: ['#257de0','#f47230','#00b894','#f2a600','#e2508f','#0aac23','#7a5cf0','#ec4647'],
+    params: () => JSON.parse(JSON.stringify(params)),
+    setParams: (o) => { for (const k in o) { if (o[k] == null) { if (k in DEF) params[k] = DEF[k]; else delete params[k]; } else params[k] = o[k]; } rerun(); },
+    resetParams: () => { params = JSON.parse(JSON.stringify(DEF)); rerun(); },
+    calc: (id, o) => { calcs[id] = o; }, data,
+    draw: (n, f) => { if (f) draws[n] = f; else runDraw(n); },
+    onData: (f) => { ons.push(f); }, setLink: () => {}
+  };
+  window.addEventListener('DOMContentLoaded', () => {
+    rows = parse(document.getElementById('aacn-data').textContent.trim() + '\n');
+    ready = true; rerun();
+    let w = 0; const ro = new ResizeObserver(() => { const nw = document.body.clientWidth; if (nw !== w) { w = nw; runDraw('chart'); } });
+    ro.observe(document.body);
+  });
+})();
+</script>
+</head><body>
+<main class="ax-page">
+<style>
+.ax{display:grid;gap:var(--cds-gap-lg);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.ax h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);line-height:1.15;margin:0;text-wrap:balance}
+.ax-take{margin:var(--cds-gap-sm) 0 0;color:var(--color-fg-muted);max-width:72ch}
+.ax-take b{color:var(--color-fg);font-weight:var(--cds-font-weight-medium);font-variant-numeric:tabular-nums}
+.ax-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg)}
+.ax-ctrl{display:grid;gap:var(--cds-gap-md)}
+.ax [hidden]{display:none!important}
+.ax>*,.ax-card>*{min-width:0}
+.ax-row{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm) var(--cds-gap-md);align-items:center}
+.ax-lab{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);min-width:6.5em}
+.ax-seg{display:inline-flex;flex-wrap:wrap;max-width:100%;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);overflow:hidden}
+.ax-seg button{flex:1 1 auto;font:inherit;font-size:var(--cds-font-size-caption);padding:8px 12px;min-height:36px;border:0;border-right:1px solid var(--color-border-line);background:var(--color-bg);color:var(--color-fg);cursor:pointer}
+.ax-seg button:last-child{border-right:0}
+.ax-seg button[aria-pressed=true]{background:var(--color-fg);color:var(--color-bg)}
+.ax-seg button:disabled{opacity:.4;cursor:default}
+.ax-chips{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.ax-pair{display:inline-flex;border:1px solid var(--color-border-line);border-radius:999px;overflow:hidden}
+.ax-pair button{font:inherit;font-size:var(--cds-font-size-caption);border:0;background:var(--color-bg);color:var(--color-fg);cursor:pointer;min-height:32px}
+.ax-chip{padding:4px 10px 4px 12px}
+.ax-chip[aria-pressed=true]{background:var(--color-fg)!important;color:var(--color-bg)!important}
+.ax-only{padding:4px 10px;border-left:1px solid var(--color-border-line)!important;color:var(--color-fg-muted)!important}
+.ax-allbtn{font:inherit;font-size:var(--cds-font-size-caption);background:none;border:0;color:var(--color-fg-muted);text-decoration:underline;cursor:pointer;padding:4px 2px}
+.ax-chips button:disabled{opacity:.4;cursor:default}
+.ax-range{position:relative;flex:1 1 220px;min-width:180px;max-width:520px;height:32px}
+.ax-range-track{position:absolute;left:10px;right:10px;top:14px;height:4px;border-radius:2px;background:var(--color-border-line)}
+.ax-range-fill{position:absolute;top:14px;height:4px;border-radius:2px;background:var(--color-fg)}
+.ax-range input[type=range]{position:absolute;left:0;top:0;width:100%;height:32px;margin:0;padding:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.ax-range input[type=range]::-webkit-slider-runnable-track{background:transparent;height:32px;border:0}
+.ax-range input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;pointer-events:auto;width:20px;height:20px;border-radius:50%;background:var(--color-bg);border:2px solid var(--color-fg);margin-top:6px;cursor:pointer;box-sizing:border-box}
+.ax-range input[type=range]::-moz-range-track{background:transparent;border:0}
+.ax-range input[type=range]::-moz-range-thumb{pointer-events:auto;width:20px;height:20px;border-radius:50%;background:var(--color-bg);border:2px solid var(--color-fg);cursor:pointer;box-sizing:border-box}
+.ax-range input[type=range]:focus-visible::-webkit-slider-thumb{outline:2px solid var(--color-fg);outline-offset:2px}
+.ax-rangelab{font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums;min-width:7ch}
+.ax-foothead{font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);margin:var(--cds-gap-md) 0 4px}
+.ax-foot{margin:0;padding-left:1.2em;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);max-width:90ch}
+.ax-foot li{margin:3px 0}
+.ax-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:var(--cds-gap-sm)}
+.ax-legend button{font:inherit;font-size:var(--cds-font-size-caption);display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--color-fg);cursor:pointer;padding:4px 0}
+.ax-legend i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.ax-fig{position:relative;min-height:320px}
+.ax-fig svg{display:block;width:100%;overflow:visible}
+.ax-fig .tick text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.ax-fig .domain{stroke:var(--cds-chart-axis)}
+.ax-fig .grid line{stroke:var(--cds-chart-grid)}
+.ax-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:8px 10px;font-size:var(--cds-font-size-caption);min-width:180px;z-index:2}
+.ax-tip table{border-collapse:collapse}.ax-tip td{padding:1px 4px}.ax-tip td.v{text-align:right;font-variant-numeric:tabular-nums}
+.ax-note{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:var(--cds-gap-sm) 0 0}
+.ax-scroll{overflow-x:auto}
+.ax table.ax-t{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.ax-t th,.ax-t td{padding:6px 8px;border-bottom:1px solid var(--color-border-line);text-align:right;white-space:nowrap}
+.ax-t th:first-child,.ax-t td:first-child{text-align:left;position:sticky;left:0;background:var(--color-panel)}
+.ax-t th{color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium)}
+.ax-t td.soft{color:var(--color-fg-muted);font-style:italic}
+.ax details{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.ax details p{margin:6px 0;max-width:80ch}
+.ax h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-sm)}
+</style>
+
+<div class="ax">
+  <header id="intro">
+    <h1>Baccalaureate and graduate nursing programs, AACN annual survey</h1>
+    <p class="ax-take" data-draw="takeaway">—</p>
+  </header>
+
+  <section class="ax-card ax-ctrl" id="controls" aria-label="Chart controls">
+    <div class="ax-row">
+      <span class="ax-lab">Measure</span>
+      <div class="ax-seg" id="seg-measure" role="group" aria-label="Measure">
+        <button type="button" data-v="enrollment" aria-pressed="true">Enrollment</button>
+        <button type="button" data-v="graduates" aria-pressed="false">Graduates</button>
+        <button type="button" data-v="programs" aria-pressed="false">Programs</button>
+        <button type="button" data-v="pct_change" aria-pressed="false">Yearly % change</button>
+        <button type="button" data-v="turned_away" aria-pressed="false">Applications turned away</button>
+        <button type="button" data-v="rn_share" aria-pressed="false">RN-to-BSN share</button>
+        <button type="button" data-v="schools" aria-pressed="false">Responding schools</button>
+        <button type="button" data-v="response_rate" aria-pressed="false">Response rate</button>
+      </div>
+    </div>
+    <div class="ax-row">
+      <span class="ax-lab">Scale</span>
+      <div class="ax-seg" id="seg-scale" role="group" aria-label="Scale">
+        <button type="button" data-v="lin" aria-pressed="true">Linear</button>
+        <button type="button" data-v="log" aria-pressed="false">Log (compare small programs)</button>
+      </div>
+    </div>
+    <div class="ax-row">
+      <span class="ax-lab">Years</span>
+      <div class="ax-range" id="year-range">
+        <div class="ax-range-track"></div>
+        <div class="ax-range-fill" id="range-fill" style="left:10px;right:10px"></div>
+        <input type="range" id="yr-from" min="2002" max="2025" step="1" value="2002" aria-label="First year shown">
+        <input type="range" id="yr-to" min="2002" max="2025" step="1" value="2025" aria-label="Last year shown">
+      </div>
+      <span class="ax-rangelab" data-draw="rangelabel">—</span>
+    </div>
+    <div class="ax-row" id="prog-row">
+      <span class="ax-lab">Programs</span>
+      <div class="ax-chips" id="prog-chips" role="group" aria-label="Programs to show">
+        <span class="ax-pair"><button type="button" class="ax-chip" data-p="Entry-level BSN" aria-pressed="true">Entry-level BSN</button><button type="button" class="ax-only" data-p="Entry-level BSN" aria-label="Show Entry-level BSN only">only</button></span>
+        <span class="ax-pair"><button type="button" class="ax-chip" data-p="RN-to-BSN" aria-pressed="true">RN-to-BSN</button><button type="button" class="ax-only" data-p="RN-to-BSN" aria-label="Show RN-to-BSN only">only</button></span>
+        <span class="ax-pair"><button type="button" class="ax-chip" data-p="Master's" aria-pressed="true">Master's</button><button type="button" class="ax-only" data-p="Master's" aria-label="Show Master's only">only</button></span>
+        <span class="ax-pair"><button type="button" class="ax-chip" data-p="DNP" aria-pressed="true">DNP</button><button type="button" class="ax-only" data-p="DNP" aria-label="Show DNP only">only</button></span>
+        <span class="ax-pair"><button type="button" class="ax-chip" data-p="PhD" aria-pressed="true">PhD</button><button type="button" class="ax-only" data-p="PhD" aria-label="Show PhD only">only</button></span>
+        <button type="button" class="ax-allbtn" id="prog-all">All</button>
+      </div>
+    </div>
+    <div class="ax-row"><button type="button" id="reset" style="font:inherit;font-size:var(--cds-font-size-caption);background:none;border:0;color:var(--color-fg-muted);text-decoration:underline;cursor:pointer;padding:4px 0">Reset all</button></div>
+  </section>
+
+  <section class="ax-card" id="chart">
+    <h2 data-draw="charttitle">—</h2>
+    <div class="ax-legend" data-draw="legend"></div>
+    <div class="ax-fig" data-draw="chart" data-source="series"></div>
+    <p class="ax-note">Filled points come straight from an AACN table or press release. Hollow points are estimates* worked out from AACN's published counts and % changes, or values read off an AACN chart; the notes under the table explain each one. Drag the Years slider to narrow the range. Dashed stretches cross years with no published figure. Use Programs above to show a subset or one program alone; clicking a legend entry also hides that program.</p>
+  </section>
+
+  <section class="ax-card" id="table">
+    <h2>Values behind the chart</h2>
+    <div class="ax-scroll">
+      <table class="ax-t" data-source="series" data-row-key="series">
+        <thead data-draw="thead"></thead>
+        <tbody data-draw="tbody"></tbody>
+      </table>
+    </div>
+    <p class="ax-note">Italic values are estimates or read off an AACN chart.</p>
+    <h3 class="ax-foothead" id="notes-head">* Notes on estimated and chart-read values in this view</h3>
+    <ul class="ax-foot" data-draw="footnotes" data-source="aacn"></ul>
+  </section>
+
+  <details id="definitions">
+    <summary>Definitions and caveats</summary>
+    <p><b>Source:</b> AACN's annual survey of schools offering baccalaureate and higher nursing degrees, as published for free in press releases, "Highlights" one-pagers, the Annual State of the Schools section of AACN annual reports, and fact sheets. Schools that don't respond aren't counted, so totals are for responding schools only (see Responding schools and Response rate). AACN does not survey associate-degree (ADN) programs.</p>
+    <p><b>Enrollment</b> is the fall census of that year. <b>Graduates</b> are counted from August 1 of the previous year to July 31 of the survey year. <b>Programs</b> are programs at responding schools.</p>
+    <p><b>Yearly % change</b> is AACN's own figure, which compares only schools that reported in both years. It won't match the difference between two published totals. <b>Applications turned away</b> counts qualified applications, not people; one applicant may be turned away by several schools and admitted elsewhere.</p>
+    <p><b>RN-to-BSN share</b> is RN-to-BSN students (or graduates) as a percent of all baccalaureate students (or graduates), entry-level plus RN-to-BSN, worked out on this page from the published totals.</p>
+    <p><b>Confirmation:</b> every filled point appears in an AACN document. Estimates (hollow, marked *) fill RN-to-BSN enrollment years where AACN printed only a % change or a change in students: each starts from a published count and applies AACN's own figures, as the notes under the table explain. Because AACN's % changes compare only schools reporting both years, the estimates are approximate. Chart-read values come from AACN bar charts whose years were matched by position. Counts for fall 2006–2019 come from the "Annual State of the Schools" section of each AACN annual report; fall 2015 isn't publicly available, and 2007 RN-to-BSN enrollment wasn't printed (both are estimated for RN-to-BSN only). Fewer schools responded in earlier years (see Responding schools), so early totals undercount more than recent ones. From fall 2020 on, AACN also publishes a standard Highlights table every year.</p>
+    <p><b>Pairing with the RN Survey Explorer:</b> NSSRN counts licensed RNs enrolled toward a BSN; AACN counts students at responding schools. Expect the levels to differ, and compare direction rather than size.</p>
+  </details>
+</div>
+
+<script>
+{
+const YEARS = d3.range(2002, 2026);
+const PROGRAMS = ['Entry-level BSN', 'RN-to-BSN', "Master's", 'DNP', 'PhD'];
+const SHARE_LINES = ['RN-to-BSN share of baccalaureate students', 'RN-to-BSN share of baccalaureate graduates'];
+const Y0 = 2002, Y1 = 2025;
+const DEF = {measure: 'enrollment', scale: 'lin'};
+const range = () => { const p = dash.params(); let a = +p.from || Y0, b = +p.to || Y1; a = Math.max(Y0, Math.min(Y1, a)); b = Math.max(a, Math.min(Y1, b)); return [a, b]; };
+const LABEL = {enrollment: 'Students enrolled', graduates: 'Graduates', programs: 'Programs offered', pct_change: 'Yearly enrollment change (same schools)', turned_away: 'Qualified applications turned away', rn_share: 'RN-to-BSN share of baccalaureate students and graduates', schools: 'Schools responding to the survey', response_rate: 'Survey response rate'};
+const WORDS = {enrollment: 'students', graduates: 'graduates', programs: 'programs', turned_away: 'qualified applications turned away', rn_share: '', schools: 'schools responding', response_rate: 'of schools responding'};
+const QLABEL = {V: '', C: 'read off chart*', E: 'estimate*'};
+const P = () => Object.assign({}, DEF, dash.params());
+const isPct = (m) => m === 'pct_change' || m === 'rn_share' || m === 'response_rate';
+const canLog = (m) => !isPct(m);
+window.axHidden = window.axHidden || new Set();
+const worst = (a, b) => (a === 'E' || b === 'E') ? 'E' : (a === 'C' || b === 'C') ? 'C' : 'V';
+
+dash.calc('series', {
+  inputs: ['aacn'],
+  title: 'Lines on the chart',
+  description: 'Picks the chosen measure from the AACN file, one row per program with a column per year; the RN-to-BSN share divides RN-to-BSN by entry-level plus RN-to-BSN.',
+  fn: (aacn) => {
+    const p = P(), m = p.measure, [lo, hi] = range();
+    const ok = (r) => +r.year >= lo && +r.year <= hi;
+    const blank = (s) => { const row = {series: s}; for (const y of YEARS) { row['y' + y] = null; row['q' + y] = null; } return row; };
+    if (m === 'rn_share') {
+      const pick = (metric, prog) => new Map(aacn.filter((r) => r.metric === metric && r.program === prog && ok(r)).map((r) => [+r.year, r]));
+      return [['enrollment', SHARE_LINES[0]], ['graduates', SHARE_LINES[1]]].map(([metric, name]) => {
+        const rn = pick(metric, 'RN-to-BSN'), bs = pick(metric, 'Entry-level BSN'), row = blank(name);
+        for (const y of YEARS) {
+          const a = rn.get(y), b = bs.get(y);
+          if (a && b) { row['y' + y] = Math.round(+a.value / (+a.value + +b.value) * 1000) / 10; row['q' + y] = worst(a.quality, b.quality); }
+        }
+        return row;
+      }).filter((row) => YEARS.some((y) => row['y' + y] != null));
+    }
+    const hide = Array.isArray(p.hide) ? p.hide : [];
+    const names = (m === 'schools' || m === 'response_rate') ? ['Responding schools'] : PROGRAMS.filter((s) => !hide.includes(s));
+    return names.map((s) => {
+      const row = blank(s);
+      for (const r of aacn) if (r.metric === m && r.program === s && ok(r)) { row['y' + r.year] = +r.value; row['q' + r.year] = r.quality; }
+      return row;
+    }).filter((row) => YEARS.some((y) => row['y' + y] != null));
+  }
+});
+
+const enc = (t) => String(t).replace(/[%&=]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+const fmt = (v, m) => v == null ? '–' : m === 'pct_change' ? (v > 0 ? '+' : '') + v.toFixed(1) + '%' : isPct(m) ? v.toFixed(1) + '%' : Math.round(v).toLocaleString('en-US');
+const short = (v, m) => isPct(m) ? (m === 'pct_change' && v > 0 ? '+' : '') + v + '%' : d3.format('~s')(v);
+const colorFor = (s, i) => {
+  const a = PROGRAMS.indexOf(s), b = SHARE_LINES.indexOf(s);
+  const idx = a >= 0 ? a : b >= 0 ? [1, 3][b] : i;
+  return dash.colors[idx % dash.colors.length];
+};
+const yearsIn = (rows) => YEARS.filter((y) => rows.some((r) => r['y' + y] != null));
+
+// ---- controls: listen, and set aria/disabled/checked only
+for (const [id, key] of [['seg-measure', 'measure'], ['seg-scale', 'scale']]) document.querySelectorAll('#' + id + ' button').forEach((b) =>
+  b.addEventListener('click', () => { if (key === 'measure') window.axHidden.clear(); dash.setParams({[key]: b.dataset.v}); }));
+
+// ---- year range slider (two thumbs on one track)
+const yrFrom = document.getElementById('yr-from'), yrTo = document.getElementById('yr-to');
+const placeFill = (a, b) => {
+  document.querySelectorAll('#range-fill').forEach((f) => {
+    const fa = (a - Y0) / (Y1 - Y0), fb = (b - Y0) / (Y1 - Y0);
+    f.style.left = `calc(${fa * 100}% + ${10 - 20 * fa}px)`;
+    f.style.right = 'auto';
+    f.style.width = `calc(${(fb - fa) * 100}% - ${20 * (fb - fa)}px)`;
+  });
+  if (yrFrom) yrFrom.style.zIndex = a >= Y1 - 1 ? '3' : '2';
+  if (yrTo) yrTo.style.zIndex = '2';
+};
+window.axRange = null;
+if (yrFrom && yrTo) {
+  const onInput = (ev) => {
+    let a = +yrFrom.value, b = +yrTo.value;
+    if (a > b) { if (ev.target === yrFrom) { yrFrom.value = String(b); a = b; } else { yrTo.value = String(a); b = a; } }
+    window.axRange = [a, b];
+    placeFill(a, b);
+    dash.draw('rangelabel');
+  };
+  const onChange = () => {
+    const a = +yrFrom.value, b = +yrTo.value;
+    window.axRange = null;
+    dash.setParams({from: a === Y0 ? null : a, to: b === Y1 ? null : b});
+  };
+  for (const el of [yrFrom, yrTo]) { el.addEventListener('input', onInput); el.addEventListener('change', onChange); }
+}
+const hiddenNow = () => { const h = dash.params().hide; return Array.isArray(h) ? h : []; };
+const setHide = (h) => dash.setParams({hide: h.length ? h : null});
+window.axToggleProg = (s) => {
+  const h = hiddenNow();
+  if (h.includes(s)) setHide(h.filter((x) => x !== s));
+  else if (PROGRAMS.filter((x) => !h.includes(x)).length > 1) setHide([...h, s]);
+};
+document.querySelectorAll('#prog-chips .ax-chip').forEach((b) => b.addEventListener('click', () => window.axToggleProg(b.dataset.p)));
+document.querySelectorAll('#prog-chips .ax-only').forEach((b) => b.addEventListener('click', () => setHide(PROGRAMS.filter((x) => x !== b.dataset.p))));
+document.querySelectorAll('#prog-all').forEach((b) => b.addEventListener('click', () => setHide([])));
+document.querySelectorAll('#reset').forEach((b) => b.addEventListener('click', () => { window.axHidden.clear(); dash.resetParams(); }));
+
+dash.onData(() => {
+  const p = P();
+  document.querySelectorAll('#seg-measure button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === p.measure)));
+  document.querySelectorAll('#seg-scale button').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.v === (canLog(p.measure) ? p.scale : 'lin')));
+    b.disabled = !canLog(p.measure);
+  });
+  if (!window.axRange && yrFrom && yrTo) {
+    const [a, b] = range();
+    yrFrom.value = String(a); yrTo.value = String(b);
+    placeFill(a, b);
+  }
+  const h = Array.isArray(p.hide) ? p.hide : [], byProg = !['rn_share', 'schools', 'response_rate'].includes(p.measure);
+  document.querySelectorAll('#prog-chips .ax-chip').forEach((b) => { b.setAttribute('aria-pressed', String(!h.includes(b.dataset.p))); b.disabled = !byProg; });
+  document.querySelectorAll('#prog-chips .ax-only, #prog-all').forEach((b) => { b.disabled = !byProg; });
+});
+
+// ---- drawings
+dash.draw('charttitle', (el) => {
+  const p = P();
+  el.textContent = LABEL[p.measure] + (p.measure === 'pct_change' ? ', vs. the year before' : '') + ', United States';
+});
+
+dash.draw('legend', (box) => {
+  const d = dash.data('series');
+  if (d.status !== 'ok') { box.replaceChildren(); return; }
+  box.replaceChildren(...d.data.map((r, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    const sw = document.createElement('i'); sw.style.background = colorFor(r.series, i);
+    b.append(sw, document.createTextNode(r.series));
+    b.setAttribute('aria-pressed', 'true');
+    if (PROGRAMS.includes(r.series)) { b.title = 'Hide ' + r.series; b.onclick = () => window.axToggleProg(r.series); }
+    else b.style.cursor = 'default';
+    return b;
+  }));
+});
+
+dash.draw('chart', (el) => {
+  const d = dash.data('series'), p = P(), m = p.measure;
+  if (d.status === 'error') { el.textContent = 'The AACN figures failed to load.'; return; }
+  if (d.status !== 'ok') { el.textContent = '—'; return; }
+  const rows = d.data.map((r, i) => ({...r, color: colorFor(r.series, i)})).filter((r) => !window.axHidden.has(r.series));
+  el.replaceChildren();
+  if (!rows.length) { el.textContent = 'No published figures for this measure in the chosen years. Widen the Years range.'; return; }
+  const W = el.clientWidth || 600, H = Math.max(320, Math.min(440, W * 0.55)), narrow = W < 520;
+  const pts = rows.map((r) => ({...r, pts: YEARS.map((y) => ({year: y, v: r['y' + y], q: r['q' + y]})).filter((q) => q.v != null)}));
+  const all = pts.flatMap((r) => r.pts);
+  const yrs = range();
+  if (yrs[0] === yrs[1]) { yrs[0] -= 1; yrs[1] += 1; }
+  const lo = d3.min(all, (q) => q.v), hi = d3.max(all, (q) => q.v);
+  const log = canLog(m) && p.scale === 'log' && lo > 0;
+  let y, ticks;
+  if (log) {
+    y = d3.scaleLog().domain([lo / 1.5, hi * 1.5]).range([H - 28, 10]);
+    const [a, b] = y.domain(); let c = [];
+    for (let k = Math.floor(Math.log10(a)); k <= Math.ceil(Math.log10(b)); k++) for (const f of [1, 2, 5]) { const t = f * 10 ** k; if (t >= a && t <= b) c.push(t); }
+    if (c.length > (narrow ? 5 : 9)) c = c.filter((t) => Math.log10(t) % 1 === 0);
+    ticks = c;
+  } else {
+    const dlo = m === 'response_rate' ? Math.min(lo - 2, 85) : Math.min(0, lo * 1.1);
+    y = d3.scaleLinear().domain([dlo, hi * 1.08]).nice().range([H - 28, 10]);
+    ticks = y.ticks(narrow ? 4 : 6);
+  }
+  const probe = d3.select(el).append('svg').attr('height', 0);
+  const tw = d3.max(ticks, (t) => probe.append('text').style('font-size', 'var(--cds-font-size-caption)').text(short(t, m)).node().getComputedTextLength()) || 30;
+  probe.remove();
+  const labelW = narrow ? 0 : Math.min(170, d3.max(pts, (r) => r.series.length) * 7 + 12);
+  const ml = tw + 12, mr = labelW + 12;
+  const xt = d3.scaleLinear().domain(yrs).range([ml + 8, W - mr - 8]);
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+    .attr('aria-label', `${LABEL[m]} by program, ${yrs[0]} to ${yrs[1]}`);
+  svg.append('g').attr('class', 'grid').selectAll('line').data(ticks).join('line')
+    .attr('x1', ml).attr('x2', W - mr).attr('y1', (t) => y(t)).attr('y2', (t) => y(t));
+  if (!log && y.domain()[0] < 0) svg.append('line').attr('x1', ml).attr('x2', W - mr).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-reference)');
+  svg.append('g').attr('transform', `translate(${ml},0)`).call(d3.axisLeft(y).tickValues(ticks).tickFormat((t) => short(t, m)).tickSize(0)).call((g) => g.select('.domain').remove());
+  const span = yrs[1] - yrs[0];
+  const step = span <= 6 ? 1 : narrow ? (span > 12 ? 5 : 3) : (span > 14 ? 2 : 1);
+  const xticks = d3.range(yrs[0], yrs[1] + 1).filter((t) => (yrs[1] - t) % step === 0);
+  svg.append('g').attr('transform', `translate(0,${H - 28})`).call(d3.axisBottom(xt).tickValues(xticks).tickFormat(d3.format('d')).tickSizeOuter(0));
+  for (const r of pts) {
+    const g = svg.append('g');
+    r.pts.forEach((q, i) => {
+      if (!i) return;
+      const a = r.pts[i - 1];
+      g.append('line').attr('x1', xt(a.year)).attr('y1', y(a.v)).attr('x2', xt(q.year)).attr('y2', y(q.v))
+        .style('stroke', r.color).attr('stroke-width', 2).attr('stroke-dasharray', q.year - a.year > 1 ? '4 5' : null).attr('opacity', q.year - a.year > 1 ? 0.7 : 1);
+    });
+    g.selectAll('circle').data(r.pts).join('circle').attr('cx', (q) => xt(q.year)).attr('cy', (q) => y(q.v)).attr('r', 4.5)
+      .style('stroke', r.color).attr('stroke-width', 2).style('fill', (q) => q.q === 'V' ? r.color : 'var(--color-panel)');
+  }
+  if (!narrow) {
+    const ends = pts.filter((r) => r.pts.length).map((r) => ({r, yy: y(r.pts[r.pts.length - 1].v)})).sort((a, b) => a.yy - b.yy);
+    for (let i = 1; i < ends.length; i++) if (ends[i].yy - ends[i - 1].yy < 14) ends[i].yy = ends[i - 1].yy + 14;
+    svg.append('g').selectAll('text').data(ends).join('text').attr('x', (e) => xt(e.r.pts[e.r.pts.length - 1].year) + 9).attr('y', (e) => e.yy + 4)
+      .style('fill', 'var(--color-fg)').style('font-size', 'var(--cds-font-size-caption)').text((e) => e.r.series.replace('RN-to-BSN share of baccalaureate ', 'Share of '));
+  }
+  const tip = document.createElement('div'); tip.className = 'ax-tip'; tip.hidden = true; el.append(tip);
+  const rule = svg.append('line').attr('y1', 10).attr('y2', H - 28).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '3 3').attr('opacity', 0);
+  const have = yearsIn(pts);
+  svg.append('rect').attr('x', ml).attr('y', 0).attr('width', Math.max(0, W - ml - mr)).attr('height', H).style('fill', 'transparent')
+    .on('pointermove', (ev) => {
+      const [px] = d3.pointer(ev);
+      const yr = have.reduce((a, b) => Math.abs(xt(b) - px) < Math.abs(xt(a) - px) ? b : a);
+      rule.attr('x1', xt(yr)).attr('x2', xt(yr)).attr('opacity', 1);
+      const t = document.createElement('table');
+      const hc = t.insertRow().insertCell(); hc.colSpan = 3; hc.textContent = yr; hc.style.fontWeight = '600';
+      for (const r of pts.slice().sort((a, b) => (b['y' + yr] ?? -1e9) - (a['y' + yr] ?? -1e9))) {
+        if (r['y' + yr] == null) continue;
+        const tr = t.insertRow();
+        const c0 = tr.insertCell(); const sw = document.createElement('i'); sw.style.cssText = `display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;background:${r.color}`; c0.append(sw, r.series);
+        const c1 = tr.insertCell(); c1.className = 'v'; c1.textContent = fmt(r['y' + yr], m);
+        const c2 = tr.insertCell(); c2.style.color = 'var(--cds-text-secondary)'; c2.textContent = QLABEL[r['q' + yr]] || '';
+      }
+      tip.replaceChildren(t); tip.hidden = false;
+      const left = xt(yr) + 14 + tip.offsetWidth > W ? xt(yr) - tip.offsetWidth - 14 : xt(yr) + 14;
+      tip.style.left = Math.max(0, left) + 'px'; tip.style.top = '8px';
+    })
+    .on('pointerleave', () => { tip.hidden = true; rule.attr('opacity', 0); });
+});
+
+dash.draw('thead', (th) => {
+  const d = dash.data('series');
+  if (d.status !== 'ok') { th.replaceChildren(); return; }
+  const tr = document.createElement('tr');
+  const h0 = document.createElement('th'); h0.textContent = 'Line'; h0.dataset.field = 'series'; tr.append(h0);
+  for (const y of yearsIn(d.data)) { const h = document.createElement('th'); h.textContent = y; h.dataset.field = 'y' + y; tr.append(h); }
+  th.replaceChildren(tr);
+});
+
+dash.draw('tbody', (tb) => {
+  const d = dash.data('series'), m = P().measure;
+  if (d.status !== 'ok') { tb.replaceChildren(); return; }
+  const ys = yearsIn(d.data);
+  tb.replaceChildren(...d.data.map((r) => {
+    const tr = document.createElement('tr'); tr.dataset.key = enc(r.series);
+    const c0 = document.createElement('td'); c0.textContent = r.series; tr.append(c0);
+    for (const y of ys) {
+      const c = document.createElement('td'); c.textContent = fmt(r['y' + y], m);
+      if (r['q' + y] && r['q' + y] !== 'V') { c.className = 'soft'; c.title = QLABEL[r['q' + y]]; }
+      tr.append(c);
+    }
+    return tr;
+  }));
+});
+
+dash.draw('rangelabel', (el) => {
+  const [a, b] = window.axRange || range();
+  el.textContent = a === b ? String(a) : `${a}–${b}`;
+});
+
+dash.draw('footnotes', (ul) => {
+  const d = dash.data('aacn'), p = P(), m = p.measure, [lo, hi] = range();
+  if (d.status !== 'ok') { ul.replaceChildren(); return; }
+  const hide = Array.isArray(p.hide) ? p.hide : [];
+  const metrics = m === 'rn_share' ? ['enrollment', 'graduates'] : [m];
+  const progs = m === 'rn_share' ? ['RN-to-BSN', 'Entry-level BSN'] : PROGRAMS.filter((s) => !hide.includes(s)).concat(['Responding schools']);
+  const notes = d.data.filter((r) => r.quality !== 'V' && metrics.includes(r.metric) && progs.includes(r.program) && +r.year >= lo && +r.year <= hi)
+    .sort((a, b) => a.program.localeCompare(b.program) || +a.year - +b.year);
+  if (!notes.length) { const li = document.createElement('li'); li.textContent = 'None: every value in this view is printed in an AACN document.'; ul.replaceChildren(li); return; }
+  ul.replaceChildren(...notes.map((r) => {
+    const li = document.createElement('li');
+    const b = document.createElement('b'); b.textContent = `${r.program}, ${r.year} (${r.quality === 'E' ? 'estimate' : 'read off chart'}): `;
+    li.append(b, document.createTextNode(r.source));
+    return li;
+  }));
+});
+
+dash.draw('takeaway', (el) => {
+  const d = dash.data('series'), m = P().measure;
+  if (d.status !== 'ok' || !d.data.length) { el.textContent = d.status === 'ok' ? 'No published figures for this measure in the chosen years.' : '—'; return; }
+  const b = (r, yr) => { const e = document.createElement('b'); e.dataset.source = 'series'; e.dataset.field = 'y' + yr; e.dataset.where = 'series=' + enc(r.series); e.textContent = fmt(r['y' + yr], m); return e; };
+  const T = (s) => document.createTextNode(s);
+  const tail = ' Switch the measure above, or use the log scale to compare small doctoral programs with large baccalaureate ones.';
+  const last = (r) => [...YEARS].reverse().find((y) => r['y' + y] != null);
+  const first = (r) => YEARS.find((y) => r['y' + y] != null);
+  if (m === 'pct_change') {
+    const yr = Math.max(...d.data.map(last));
+    const rs = d.data.filter((r) => r['y' + yr] != null).sort((a, c) => c['y' + yr] - a['y' + yr]);
+    const hi = rs[0], lo = rs[rs.length - 1];
+    if (rs.length === 1) { el.replaceChildren(T(`In ${yr}, ${hi.series} enrollment changed by `), b(hi, yr), T(' against the year before, among schools reporting both years.' + tail)); return; }
+    el.replaceChildren(T(`In ${yr}, ${hi.series} enrollment changed most (`), b(hi, yr), T(`) and ${lo.series} least (`), b(lo, yr), T(') against the year before, among schools reporting both years.' + tail));
+    return;
+  }
+  const rn = d.data.find((r) => r.series === 'RN-to-BSN' || r.series === SHARE_LINES[0]);
+  const pick = rn && last(rn) !== first(rn) ? rn : d.data.reduce((a, c) => ((c['y' + last(c)] ?? 0) > (a['y' + last(a)] ?? 0) ? c : a));
+  const y1 = last(pick), y0 = first(pick);
+  if (y1 === y0) { el.replaceChildren(T(`${pick.series}: `), b(pick, y1), T(` in ${y1}.` + tail)); return; }
+  const peakY = YEARS.reduce((a, y) => (pick['y' + y] ?? -1) > (pick['y' + a] ?? -1) ? y : a, y0);
+  if (m === 'enrollment' && pick.series === 'RN-to-BSN' && peakY !== y0 && peakY !== y1 && pick['y' + y1] > pick['y' + y0]) {
+    el.replaceChildren(T(`RN-to-BSN enrollment was `), b(pick, y1), T(` in ${y1}, below its ${peakY} peak of `), b(pick, peakY), T(` and above the `), b(pick, y0), T(` enrolled in ${y0}.` + tail));
+    return;
+  }
+  const v1 = pick['y' + y1], v0 = pick['y' + y0];
+  const dir = v1 > v0 ? 'up from' : v1 < v0 ? 'down from' : 'level with';
+  if (m === 'schools') { el.replaceChildren(b(pick, y1), T(` schools answered AACN's survey in ${y1}, ${dir} `), b(pick, y0), T(` in ${y0}.` + tail)); return; }
+  if (m === 'response_rate') { el.replaceChildren(b(pick, y1), T(` of the schools AACN surveyed responded in ${y1}, against `), b(pick, y0), T(` in ${y0}.` + tail)); return; }
+  el.replaceChildren(T(`${pick.series}${WORDS[m] ? ' ' + WORDS[m] : ''}: `), b(pick, y1), T(` in ${y1}, ${dir} `), b(pick, y0), T(` in ${y0}.` + tail));
+});
+}
+</script>
+
+<p class="ax-pagefoot">Data: American Association of Colleges of Nursing (AACN) annual survey of baccalaureate and graduate nursing programs, as published in AACN <a href="https://www.aacnnursing.org/about-aacn/annual-reports">annual reports</a>, Highlights one-pagers, press releases and fact sheets, fall 2002–2025. Totals cover responding schools only. Hollow points and italic values are estimates or chart-read values, explained in the notes under the table. Companion to the <a href="https://jonwebah.github.io/nssrn-survey-explorer/">RN Survey Explorer</a>.</p>
+</main>
+<script type="text/csv" id="aacn-data">year,program,metric,value,quality,source
+2003,DNP,enrollment,70,V,"AACN press release, May 7 2026"
+2007,DNP,enrollment,1874,V,2008 AACN Annual Report (fall 2007 survey)
+2008,DNP,enrollment,3416,V,2009 AACN Annual Report (fall 2008 survey)
+2009,DNP,enrollment,5165,V,2010 AACN Annual Report (fall 2009 survey)
+2010,DNP,enrollment,7034,V,2011 AACN Annual Report (fall 2010 survey)
+2011,DNP,enrollment,9094,V,2012 AACN Annual Report (fall 2011 survey)
+2012,DNP,enrollment,11575,V,2013 AACN Annual Report (fall 2012 survey)
+2013,DNP,enrollment,14688,V,2014 AACN Annual Report (fall 2013 survey)
+2014,DNP,enrollment,18352,V,2015 AACN Annual Report (fall 2014 survey)
+2016,DNP,enrollment,25289,V,2017 AACN Annual Report (fall 2016 survey)
+2017,DNP,enrollment,29093,V,2018 AACN Annual Report (fall 2017 survey)
+2018,DNP,enrollment,32678,V,2019 AACN Annual Report (fall 2018 survey)
+2019,DNP,enrollment,36069,V,2020 AACN Annual Report (fall 2019 survey)
+2020,DNP,enrollment,39530,V,2021 AACN Annual Report (fall 2020 survey)
+2021,DNP,enrollment,40834,V,2022 AACN Annual Report (fall 2021 survey)
+2022,DNP,enrollment,41021,V,Highlights from AACN 2022 Annual Survey
+2023,DNP,enrollment,41831,V,Highlights from AACN 2023 Annual Survey
+2024,DNP,enrollment,42767,V,Highlights from AACN 2024 Annual Survey
+2025,DNP,enrollment,44976,V,"AACN press release, May 7 2026"
+2006,Entry-level BSN,enrollment,133578,V,2007 AACN Annual Report (fall 2006 survey)
+2007,Entry-level BSN,enrollment,141735,V,2008 AACN Annual Report (fall 2007 survey)
+2008,Entry-level BSN,enrollment,145845,V,2009 AACN Annual Report (fall 2008 survey)
+2009,Entry-level BSN,enrollment,151378,V,2010 AACN Annual Report (fall 2009 survey)
+2010,Entry-level BSN,enrollment,161540,V,2011 AACN Annual Report (fall 2010 survey)
+2011,Entry-level BSN,enrollment,169125,V,2012 AACN Annual Report (fall 2011 survey)
+2012,Entry-level BSN,enrollment,174644,V,2013 AACN Annual Report (fall 2012 survey)
+2013,Entry-level BSN,enrollment,180942,V,2014 AACN Annual Report (fall 2013 survey)
+2014,Entry-level BSN,enrollment,189729,V,2015 AACN Annual Report (fall 2014 survey)
+2016,Entry-level BSN,enrollment,201517,V,2017 AACN Annual Report (fall 2016 survey)
+2017,Entry-level BSN,enrollment,211450,V,2018 AACN Annual Report (fall 2017 survey)
+2018,Entry-level BSN,enrollment,223846,V,2019 AACN Annual Report (fall 2018 survey)
+2019,Entry-level BSN,enrollment,237544,V,2020 AACN Annual Report (fall 2019 survey)
+2020,Entry-level BSN,enrollment,251145,V,2021 AACN Annual Report (fall 2020 survey)
+2021,Entry-level BSN,enrollment,256578,V,2022 AACN Annual Report (fall 2021 survey)
+2022,Entry-level BSN,enrollment,254630,V,Highlights from AACN 2022 Annual Survey
+2023,Entry-level BSN,enrollment,255455,V,Highlights from AACN 2023 Annual Survey
+2024,Entry-level BSN,enrollment,267889,V,Highlights from AACN 2024 Annual Survey
+2025,Entry-level BSN,enrollment,283303,V,"AACN press release, May 7 2026"
+2004,Master's,enrollment,42751,V,2005 AACN Annual Report (fall 2004 survey)
+2005,Master's,enrollment,44452,V,2006 AACN Annual Report (fall 2005 survey)
+2006,Master's,enrollment,56028,V,2007 AACN Annual Report (fall 2006 survey)
+2007,Master's,enrollment,62451,V,2008 AACN Annual Report (fall 2007 survey)
+2008,Master's,enrollment,69565,V,2009 AACN Annual Report (fall 2008 survey)
+2009,Master's,enrollment,77146,V,2010 AACN Annual Report (fall 2009 survey)
+2010,Master's,enrollment,86746,V,2011 AACN Annual Report (fall 2010 survey)
+2011,Master's,enrollment,94480,V,2012 AACN Annual Report (fall 2011 survey)
+2012,Master's,enrollment,101616,V,2013 AACN Annual Report (fall 2012 survey)
+2013,Master's,enrollment,108490,V,2014 AACN Annual Report (fall 2013 survey)
+2014,Master's,enrollment,113788,V,2015 AACN Annual Report (fall 2014 survey)
+2016,Master's,enrollment,128644,V,2017 AACN Annual Report (fall 2016 survey)
+2017,Master's,enrollment,134777,V,2018 AACN Annual Report (fall 2017 survey)
+2018,Master's,enrollment,142551,V,2019 AACN Annual Report (fall 2018 survey)
+2019,Master's,enrollment,146403,V,2020 AACN Annual Report (fall 2019 survey)
+2020,Master's,enrollment,152341,V,2021 AACN Annual Report (fall 2020 survey)
+2021,Master's,enrollment,145565,V,2022 AACN Annual Report (fall 2021 survey)
+2022,Master's,enrollment,131524,V,Highlights from AACN 2022 Annual Survey
+2023,Master's,enrollment,130348,V,Highlights from AACN 2023 Annual Survey
+2024,Master's,enrollment,136476,V,Highlights from AACN 2024 Annual Survey
+2025,Master's,enrollment,146718,V,"AACN press release, May 7 2026"
+2004,PhD,enrollment,3439,V,2005 AACN Annual Report (fall 2004 survey)
+2005,PhD,enrollment,3661,V,2006 AACN Annual Report (fall 2005 survey)
+2006,PhD,enrollment,3927,V,2007 AACN Annual Report (fall 2006 survey)
+2007,PhD,enrollment,3982,V,2008 AACN Annual Report (fall 2007 survey)
+2008,PhD,enrollment,3976,V,2009 AACN Annual Report (fall 2008 survey)
+2009,PhD,enrollment,4177,V,2010 AACN Annual Report (fall 2009 survey)
+2010,PhD,enrollment,4611,V,2011 AACN Annual Report (fall 2010 survey)
+2011,PhD,enrollment,4907,V,2012 AACN Annual Report (fall 2011 survey)
+2012,PhD,enrollment,5110,V,2013 AACN Annual Report (fall 2012 survey)
+2013,PhD,enrollment,5145,V,2014 AACN Annual Report (fall 2013 survey)
+2014,PhD,enrollment,5290,V,2015 AACN Annual Report (fall 2014 survey)
+2016,PhD,enrollment,4912,V,2017 AACN Annual Report (fall 2016 survey)
+2017,PhD,enrollment,4632,V,2018 AACN Annual Report (fall 2017 survey)
+2018,PhD,enrollment,4698,V,2019 AACN Annual Report (fall 2018 survey)
+2019,PhD,enrollment,4568,V,2020 AACN Annual Report (fall 2019 survey)
+2020,PhD,enrollment,4626,V,2021 AACN Annual Report (fall 2020 survey)
+2021,PhD,enrollment,4476,V,2022 AACN Annual Report (fall 2021 survey)
+2022,PhD,enrollment,4381,V,Highlights from AACN 2022 Annual Survey
+2023,PhD,enrollment,4244,V,Highlights from AACN 2023 Annual Survey
+2024,PhD,enrollment,4223,V,Highlights from AACN 2024 Annual Survey
+2025,PhD,enrollment,4077,V,"AACN press release, May 7 2026"
+2002,RN-to-BSN,enrollment,30684,V,"AACN press releases (2022, 2024)"
+2003,RN-to-BSN,enrollment,31215,V,"AACN RN-to-BSN Expectations white paper, citing AACN 2004 survey"
+2004,RN-to-BSN,enrollment,34523,E,"Estimate: the 2003 count (31,215) carried forward with AACN's same-school changes for 2004 (+6.2%), 2005 (+8.3%) and 2006 (+14.8%), each scaled up by the same 4.1% so the chain lands on the published 2006 count (46,549); the extra growth reflects more schools responding."
+2005,RN-to-BSN,enrollment,38936,E,"Estimate: the 2003 count (31,215) carried forward with AACN's same-school changes for 2004 (+6.2%), 2005 (+8.3%) and 2006 (+14.8%), each scaled up by the same 4.1% so the chain lands on the published 2006 count (46,549); the extra growth reflects more schools responding."
+2006,RN-to-BSN,enrollment,46549,V,2007 AACN Annual Report (fall 2006 survey)
+2007,RN-to-BSN,enrollment,51902,E,"Estimate: the 2006 count (46,549) increased by AACN's reported +11.5% same-school change for 2007."
+2008,RN-to-BSN,enrollment,55562,V,2009 AACN Annual Report (fall 2008 survey)
+2009,RN-to-BSN,enrollment,63155,V,2010 AACN Annual Report (fall 2009 survey)
+2010,RN-to-BSN,enrollment,77259,V,2011 AACN Annual Report (fall 2010 survey)
+2011,RN-to-BSN,enrollment,89975,V,2012 AACN Annual Report (fall 2011 survey)
+2012,RN-to-BSN,enrollment,102302,V,2013 AACN Annual Report (fall 2012 survey)
+2013,RN-to-BSN,enrollment,118176,V,2014 AACN Annual Report (fall 2013 survey)
+2014,RN-to-BSN,enrollment,130345,V,2015 AACN Annual Report (fall 2014 survey)
+2015,RN-to-BSN,enrollment,135969,E,"Estimate: the 2016 count (137,285) minus the 1,316-student increase AACN reported from 2015 to 2016."
+2016,RN-to-BSN,enrollment,137285,V,2017 AACN Annual Report (fall 2016 survey)
+2017,RN-to-BSN,enrollment,133494,V,2018 AACN Annual Report (fall 2017 survey)
+2018,RN-to-BSN,enrollment,139587,V,2019 AACN Annual Report (fall 2018 survey)
+2019,RN-to-BSN,enrollment,135802,V,2020 AACN Annual Report (fall 2019 survey)
+2020,RN-to-BSN,enrollment,132440,V,2021 AACN Annual Report (fall 2020 survey)
+2021,RN-to-BSN,enrollment,118911,V,2022 AACN Annual Report (fall 2021 survey)
+2022,RN-to-BSN,enrollment,98734,V,Highlights from AACN 2022 Annual Survey
+2023,RN-to-BSN,enrollment,88960,V,Highlights from AACN 2023 Annual Survey
+2024,RN-to-BSN,enrollment,90369,V,Highlights from AACN 2024 Annual Survey
+2025,RN-to-BSN,enrollment,92447,V,"AACN press release, May 7 2026"
+2008,DNP,graduates,362,V,2009 AACN Annual Report (fall 2008 survey)
+2009,DNP,graduates,660,V,2010 AACN Annual Report (fall 2009 survey)
+2010,DNP,graduates,1282,V,2011 AACN Annual Report (fall 2010 survey)
+2011,DNP,graduates,1595,V,2012 AACN Annual Report (fall 2011 survey)
+2012,DNP,graduates,1858,V,2013 AACN Annual Report (fall 2012 survey)
+2013,DNP,graduates,2443,V,2014 AACN Annual Report (fall 2013 survey)
+2014,DNP,graduates,3065,V,2015 AACN Annual Report (fall 2014 survey)
+2016,DNP,graduates,4855,V,2017 AACN Annual Report (fall 2016 survey)
+2017,DNP,graduates,6090,V,2018 AACN Annual Report (fall 2017 survey)
+2018,DNP,graduates,7039,V,2019 AACN Annual Report (fall 2018 survey)
+2019,DNP,graduates,7944,V,2020 AACN Annual Report (fall 2019 survey)
+2020,DNP,graduates,9158,V,2021 AACN Annual Report (fall 2020 survey)
+2021,DNP,graduates,10086,V,2022 AACN Annual Report (fall 2021 survey)
+2022,DNP,graduates,11149,V,Highlights from AACN 2022 Annual Survey
+2023,DNP,graduates,11718,V,Highlights from AACN 2023 Annual Survey
+2024,DNP,graduates,12336,V,Highlights from AACN 2024 Annual Survey
+2006,Entry-level BSN,graduates,37851,V,2007 AACN Annual Report (fall 2006 survey)
+2008,Entry-level BSN,graduates,45339,V,2009 AACN Annual Report (fall 2008 survey)
+2009,Entry-level BSN,graduates,47121,V,2010 AACN Annual Report (fall 2009 survey)
+2010,Entry-level BSN,graduates,51039,V,2011 AACN Annual Report (fall 2010 survey)
+2011,Entry-level BSN,graduates,52922,V,2012 AACN Annual Report (fall 2011 survey)
+2012,Entry-level BSN,graduates,56657,V,2013 AACN Annual Report (fall 2012 survey)
+2013,Entry-level BSN,graduates,60188,V,2014 AACN Annual Report (fall 2013 survey)
+2014,Entry-level BSN,graduates,63857,V,2015 AACN Annual Report (fall 2014 survey)
+2016,Entry-level BSN,graduates,68015,V,2017 AACN Annual Report (fall 2016 survey)
+2017,Entry-level BSN,graduates,71025,V,2018 AACN Annual Report (fall 2017 survey)
+2018,Entry-level BSN,graduates,74244,V,2019 AACN Annual Report (fall 2018 survey)
+2019,Entry-level BSN,graduates,78394,V,2020 AACN Annual Report (fall 2019 survey)
+2020,Entry-level BSN,graduates,82380,V,2021 AACN Annual Report (fall 2020 survey)
+2021,Entry-level BSN,graduates,87889,V,2022 AACN Annual Report (fall 2021 survey)
+2022,Entry-level BSN,graduates,91428,V,Highlights from AACN 2022 Annual Survey
+2023,Entry-level BSN,graduates,91654,V,Highlights from AACN 2023 Annual Survey
+2024,Entry-level BSN,graduates,91541,V,Highlights from AACN 2024 Annual Survey
+2006,Master's,graduates,13470,V,2007 AACN Annual Report (fall 2006 survey)
+2008,Master's,graduates,17247,V,2009 AACN Annual Report (fall 2008 survey)
+2009,Master's,graduates,19063,V,2010 AACN Annual Report (fall 2009 survey)
+2010,Master's,graduates,21730,V,2011 AACN Annual Report (fall 2010 survey)
+2011,Master's,graduates,24311,V,2012 AACN Annual Report (fall 2011 survey)
+2012,Master's,graduates,27855,V,2013 AACN Annual Report (fall 2012 survey)
+2013,Master's,graduates,30664,V,2014 AACN Annual Report (fall 2013 survey)
+2014,Master's,graduates,33250,V,2015 AACN Annual Report (fall 2014 survey)
+2016,Master's,graduates,40305,V,2017 AACN Annual Report (fall 2016 survey)
+2017,Master's,graduates,43520,V,2018 AACN Annual Report (fall 2017 survey)
+2018,Master's,graduates,46622,V,2019 AACN Annual Report (fall 2018 survey)
+2019,Master's,graduates,49895,V,2020 AACN Annual Report (fall 2019 survey)
+2020,Master's,graduates,51386,V,2021 AACN Annual Report (fall 2020 survey)
+2021,Master's,graduates,52824,V,2022 AACN Annual Report (fall 2021 survey)
+2022,Master's,graduates,52121,V,Highlights from AACN 2022 Annual Survey
+2023,Master's,graduates,50127,V,Highlights from AACN 2023 Annual Survey
+2024,Master's,graduates,50157,V,Highlights from AACN 2024 Annual Survey
+2006,PhD,graduates,437,V,2007 AACN Annual Report (fall 2006 survey)
+2008,PhD,graduates,555,V,2009 AACN Annual Report (fall 2008 survey)
+2009,PhD,graduates,567,V,2010 AACN Annual Report (fall 2009 survey)
+2010,PhD,graduates,533,V,2011 AACN Annual Report (fall 2010 survey)
+2011,PhD,graduates,601,V,2012 AACN Annual Report (fall 2011 survey)
+2012,PhD,graduates,620,V,2013 AACN Annual Report (fall 2012 survey)
+2013,PhD,graduates,628,V,2014 AACN Annual Report (fall 2013 survey)
+2014,PhD,graduates,743,V,2015 AACN Annual Report (fall 2014 survey)
+2016,PhD,graduates,755,V,2017 AACN Annual Report (fall 2016 survey)
+2017,PhD,graduates,796,V,2018 AACN Annual Report (fall 2017 survey)
+2018,PhD,graduates,802,V,2019 AACN Annual Report (fall 2018 survey)
+2019,PhD,graduates,804,V,2020 AACN Annual Report (fall 2019 survey)
+2020,PhD,graduates,760,V,2021 AACN Annual Report (fall 2020 survey)
+2021,PhD,graduates,733,V,2022 AACN Annual Report (fall 2021 survey)
+2022,PhD,graduates,713,V,Highlights from AACN 2022 Annual Survey
+2023,PhD,graduates,742,V,Highlights from AACN 2023 Annual Survey
+2024,PhD,graduates,725,V,Highlights from AACN 2024 Annual Survey
+2006,RN-to-BSN,graduates,13232,V,2007 AACN Annual Report (fall 2006 survey)
+2008,RN-to-BSN,graduates,16802,V,2009 AACN Annual Report (fall 2008 survey)
+2009,RN-to-BSN,graduates,19606,V,2010 AACN Annual Report (fall 2009 survey)
+2010,RN-to-BSN,graduates,22531,V,2011 AACN Annual Report (fall 2010 survey)
+2011,RN-to-BSN,graduates,27845,V,2012 AACN Annual Report (fall 2011 survey)
+2012,RN-to-BSN,graduates,34623,V,2013 AACN Annual Report (fall 2012 survey)
+2013,RN-to-BSN,graduates,40218,V,2014 AACN Annual Report (fall 2013 survey)
+2014,RN-to-BSN,graduates,47777,V,2015 AACN Annual Report (fall 2014 survey)
+2016,RN-to-BSN,graduates,60837,V,2017 AACN Annual Report (fall 2016 survey)
+2017,RN-to-BSN,graduates,62725,V,2018 AACN Annual Report (fall 2017 survey)
+2018,RN-to-BSN,graduates,66530,V,2019 AACN Annual Report (fall 2018 survey)
+2019,RN-to-BSN,graduates,66265,V,2020 AACN Annual Report (fall 2019 survey)
+2020,RN-to-BSN,graduates,69203,V,2021 AACN Annual Report (fall 2020 survey)
+2021,RN-to-BSN,graduates,67805,V,2022 AACN Annual Report (fall 2021 survey)
+2022,RN-to-BSN,graduates,61764,V,Highlights from AACN 2022 Annual Survey
+2023,RN-to-BSN,graduates,52803,V,Highlights from AACN 2023 Annual Survey
+2024,RN-to-BSN,graduates,52220,V,Highlights from AACN 2024 Annual Survey
+2014,DNP,pct_change,26.2,V,AACN press release or annual report for that survey year
+2017,DNP,pct_change,15.0,V,AACN press release or annual report for that survey year
+2019,DNP,pct_change,10.3,V,AACN press release or annual report for that survey year
+2021,DNP,pct_change,4.0,V,AACN press release or annual report for that survey year
+2022,DNP,pct_change,0.6,V,AACN press release or annual report for that survey year
+2023,DNP,pct_change,2.0,V,AACN press release or annual report for that survey year
+2024,DNP,pct_change,2.2,V,AACN press release or annual report for that survey year
+2025,DNP,pct_change,5.9,V,AACN press release or annual report for that survey year
+2004,Entry-level BSN,pct_change,14.1,V,AACN press release or annual report for that survey year
+2005,Entry-level BSN,pct_change,9.6,V,AACN press release or annual report for that survey year
+2014,Entry-level BSN,pct_change,4.2,V,AACN press release or annual report for that survey year
+2016,Entry-level BSN,pct_change,3.6,C,Chart in AACN May 2026 release (years inferred)
+2017,Entry-level BSN,pct_change,4.3,V,AACN press release or annual report for that survey year
+2018,Entry-level BSN,pct_change,5.7,C,Chart in AACN May 2026 release (years inferred)
+2019,Entry-level BSN,pct_change,5.1,V,AACN press release or annual report for that survey year
+2020,Entry-level BSN,pct_change,5.6,V,AACN press release or annual report for that survey year
+2021,Entry-level BSN,pct_change,3.3,V,AACN press release or annual report for that survey year
+2022,Entry-level BSN,pct_change,-1.4,V,AACN press release or annual report for that survey year
+2023,Entry-level BSN,pct_change,0.3,V,AACN press release or annual report for that survey year
+2024,Entry-level BSN,pct_change,4.9,V,AACN press release or annual report for that survey year
+2025,Entry-level BSN,pct_change,7.6,V,AACN press release or annual report for that survey year
+2004,Master's,pct_change,13.7,V,AACN press release or annual report for that survey year
+2005,Master's,pct_change,6.6,V,AACN press release or annual report for that survey year
+2006,Master's,pct_change,18.1,V,AACN press release or annual report for that survey year
+2007,Master's,pct_change,11.7,V,AACN press release or annual report for that survey year
+2014,Master's,pct_change,6.6,V,AACN press release or annual report for that survey year
+2017,Master's,pct_change,5.2,V,AACN press release or annual report for that survey year
+2019,Master's,pct_change,2.4,V,AACN press release or annual report for that survey year
+2020,Master's,pct_change,4.1,V,AACN press release or annual report for that survey year
+2022,Master's,pct_change,-9.4,V,AACN press release or annual report for that survey year
+2023,Master's,pct_change,-0.9,V,AACN press release or annual report for that survey year
+2024,Master's,pct_change,4.8,V,AACN press release or annual report for that survey year
+2025,Master's,pct_change,6.8,V,AACN press release or annual report for that survey year
+2004,PhD,pct_change,7.3,V,AACN press release or annual report for that survey year
+2005,PhD,pct_change,6.5,V,AACN press release or annual report for that survey year
+2007,PhD,pct_change,0.9,V,AACN press release or annual report for that survey year
+2019,PhD,pct_change,-2.4,V,AACN press release or annual report for that survey year
+2021,PhD,pct_change,-0.7,V,AACN press release or annual report for that survey year
+2022,PhD,pct_change,-4.1,V,AACN press release or annual report for that survey year
+2023,PhD,pct_change,-3.1,V,AACN press release or annual report for that survey year
+2024,PhD,pct_change,-0.5,V,AACN press release or annual report for that survey year
+2025,PhD,pct_change,-3.05,V,AACN press release or annual report for that survey year
+2004,RN-to-BSN,pct_change,6.2,V,AACN press release or annual report for that survey year
+2005,RN-to-BSN,pct_change,8.3,V,AACN press release or annual report for that survey year
+2006,RN-to-BSN,pct_change,14.8,V,AACN press release or annual report for that survey year
+2007,RN-to-BSN,pct_change,11.5,V,AACN press release or annual report for that survey year
+2011,RN-to-BSN,pct_change,13.4,V,AACN press release or annual report for that survey year
+2012,RN-to-BSN,pct_change,15.5,V,AACN press release or annual report for that survey year
+2013,RN-to-BSN,pct_change,15.2,V,AACN press release or annual report for that survey year
+2014,RN-to-BSN,pct_change,10.4,V,AACN press release or annual report for that survey year
+2017,RN-to-BSN,pct_change,-2.0,V,AACN press release or annual report for that survey year
+2019,RN-to-BSN,pct_change,-3.8,V,AACN press release or annual report for that survey year
+2020,RN-to-BSN,pct_change,-2.6,V,AACN press release or annual report for that survey year
+2021,RN-to-BSN,pct_change,-9.6,V,AACN press release or annual report for that survey year
+2022,RN-to-BSN,pct_change,-16.9,V,AACN press release or annual report for that survey year
+2023,RN-to-BSN,pct_change,-9.9,V,AACN press release or annual report for that survey year
+2024,RN-to-BSN,pct_change,1.6,V,AACN press release or annual report for that survey year
+2025,RN-to-BSN,pct_change,2.0,V,AACN press release or annual report for that survey year
+2016,DNP,programs,303,V,2017 AACN Annual Report (fall 2016 survey)
+2017,DNP,programs,344,V,2018 AACN Annual Report (fall 2017 survey)
+2018,DNP,programs,354,V,2019 AACN Annual Report (fall 2018 survey)
+2019,DNP,programs,367,V,2020 AACN Annual Report (fall 2019 survey)
+2020,DNP,programs,377,V,2021 AACN Annual Report (fall 2020 survey)
+2021,DNP,programs,407,V,2022 AACN Annual Report (fall 2021 survey)
+2022,DNP,programs,426,V,Highlights from AACN 2022 Annual Survey
+2023,DNP,programs,433,V,Highlights from AACN 2023 Annual Survey
+2024,DNP,programs,439,V,Highlights from AACN 2024 Annual Survey
+2025,DNP,programs,452,V,"AACN press release, May 7 2026"
+2017,Entry-level BSN,programs,770,V,2018 AACN Annual Report (fall 2017 survey)
+2018,Entry-level BSN,programs,782,V,2019 AACN Annual Report (fall 2018 survey)
+2019,Entry-level BSN,programs,793,V,2020 AACN Annual Report (fall 2019 survey)
+2020,Entry-level BSN,programs,778,V,2021 AACN Annual Report (fall 2020 survey)
+2021,Entry-level BSN,programs,830,V,2022 AACN Annual Report (fall 2021 survey)
+2022,Entry-level BSN,programs,844,V,Highlights from AACN 2022 Annual Survey
+2023,Entry-level BSN,programs,858,V,Highlights from AACN 2023 Annual Survey
+2024,Entry-level BSN,programs,869,V,Highlights from AACN 2024 Annual Survey
+2025,Entry-level BSN,programs,893,V,"AACN press release, May 7 2026"
+2017,Master's,programs,598,V,2018 AACN Annual Report (fall 2017 survey)
+2018,Master's,programs,602,V,2019 AACN Annual Report (fall 2018 survey)
+2019,Master's,programs,618,V,2020 AACN Annual Report (fall 2019 survey)
+2020,Master's,programs,608,V,2021 AACN Annual Report (fall 2020 survey)
+2021,Master's,programs,637,V,2022 AACN Annual Report (fall 2021 survey)
+2022,Master's,programs,659,V,Highlights from AACN 2022 Annual Survey
+2023,Master's,programs,656,V,Highlights from AACN 2023 Annual Survey
+2024,Master's,programs,655,V,Highlights from AACN 2024 Annual Survey
+2025,Master's,programs,669,V,"AACN press release, May 7 2026"
+2016,PhD,programs,134,V,2017 AACN Annual Report (fall 2016 survey)
+2017,PhD,programs,138,V,2018 AACN Annual Report (fall 2017 survey)
+2018,PhD,programs,143,V,2019 AACN Annual Report (fall 2018 survey)
+2019,PhD,programs,146,V,2020 AACN Annual Report (fall 2019 survey)
+2020,PhD,programs,147,V,2021 AACN Annual Report (fall 2020 survey)
+2021,PhD,programs,149,V,2022 AACN Annual Report (fall 2021 survey)
+2022,PhD,programs,149,V,Highlights from AACN 2022 Annual Survey
+2023,PhD,programs,151,V,Highlights from AACN 2023 Annual Survey
+2024,PhD,programs,149,V,Highlights from AACN 2024 Annual Survey
+2016,RN-to-BSN,programs,747,V,2017 AACN Annual Report (fall 2016 survey)
+2017,RN-to-BSN,programs,739,V,2018 AACN Annual Report (fall 2017 survey)
+2018,RN-to-BSN,programs,777,V,2019 AACN Annual Report (fall 2018 survey)
+2019,RN-to-BSN,programs,722,V,2020 AACN Annual Report (fall 2019 survey)
+2020,RN-to-BSN,programs,776,V,2021 AACN Annual Report (fall 2020 survey)
+2021,RN-to-BSN,programs,781,V,2022 AACN Annual Report (fall 2021 survey)
+2022,RN-to-BSN,programs,747,V,Highlights from AACN 2022 Annual Survey
+2023,RN-to-BSN,programs,706,V,Highlights from AACN 2023 Annual Survey
+2024,RN-to-BSN,programs,681,V,Highlights from AACN 2024 Annual Survey
+2025,RN-to-BSN,programs,701,V,"AACN Degree Completion fact sheet, May 2026"
+2006,Responding schools,response_rate,87.0,V,2007 AACN Annual Report (fall 2006 survey)
+2007,Responding schools,response_rate,86.0,V,2008 AACN Annual Report (fall 2007 survey)
+2008,Responding schools,response_rate,87.0,V,2009 AACN Annual Report (fall 2008 survey)
+2009,Responding schools,response_rate,87.7,V,2010 AACN Annual Report (fall 2009 survey)
+2010,Responding schools,response_rate,88.1,V,2011 AACN Annual Report (fall 2010 survey)
+2011,Responding schools,response_rate,87.5,V,2012 AACN Annual Report (fall 2011 survey)
+2012,Responding schools,response_rate,86.9,V,2013 AACN Annual Report (fall 2012 survey)
+2013,Responding schools,response_rate,90.0,V,2014 AACN Annual Report (fall 2013 survey)
+2014,Responding schools,response_rate,88.6,V,2015 AACN Annual Report (fall 2014 survey)
+2016,Responding schools,response_rate,89.2,V,2017 AACN Annual Report (fall 2016 survey)
+2017,Responding schools,response_rate,88.8,V,2018 AACN Annual Report (fall 2017 survey)
+2018,Responding schools,response_rate,88.9,V,2019 AACN Annual Report (fall 2018 survey)
+2019,Responding schools,response_rate,90.7,V,2020 AACN Annual Report (fall 2019 survey)
+2020,Responding schools,response_rate,92.4,V,2021 AACN Annual Report (fall 2020 survey)
+2021,Responding schools,response_rate,91.2,V,2022 AACN Annual Report (fall 2021 survey)
+2022,Responding schools,response_rate,90.6,V,Highlights from AACN 2022 Annual Survey
+2023,Responding schools,response_rate,90.1,V,Highlights from AACN 2023 Annual Survey
+2024,Responding schools,response_rate,89.4,V,Highlights from AACN 2024 Annual Survey
+2025,Responding schools,response_rate,89.5,V,"AACN press release, May 7 2026"
+2006,Responding schools,schools,628,V,2007 AACN Annual Report (fall 2006 survey)
+2007,Responding schools,schools,645,V,2008 AACN Annual Report (fall 2007 survey)
+2008,Responding schools,schools,663,V,2009 AACN Annual Report (fall 2008 survey)
+2009,Responding schools,schools,683,V,2010 AACN Annual Report (fall 2009 survey)
+2010,Responding schools,schools,706,V,2011 AACN Annual Report (fall 2010 survey)
+2011,Responding schools,schools,733,V,2012 AACN Annual Report (fall 2011 survey)
+2012,Responding schools,schools,742,V,2013 AACN Annual Report (fall 2012 survey)
+2013,Responding schools,schools,776,V,2014 AACN Annual Report (fall 2013 survey)
+2014,Responding schools,schools,816,V,2015 AACN Annual Report (fall 2014 survey)
+2016,Responding schools,schools,874,V,2017 AACN Annual Report (fall 2016 survey)
+2017,Responding schools,schools,896,V,2018 AACN Annual Report (fall 2017 survey)
+2018,Responding schools,schools,909,V,2019 AACN Annual Report (fall 2018 survey)
+2019,Responding schools,schools,933,V,2020 AACN Annual Report (fall 2019 survey)
+2020,Responding schools,schools,956,V,2021 AACN Annual Report (fall 2020 survey)
+2021,Responding schools,schools,964,V,2022 AACN Annual Report (fall 2021 survey)
+2022,Responding schools,schools,974,V,Highlights from AACN 2022 Annual Survey
+2023,Responding schools,schools,975,V,Highlights from AACN 2023 Annual Survey
+2024,Responding schools,schools,964,V,Highlights from AACN 2024 Annual Survey
+2025,Responding schools,schools,998,V,"AACN press release, May 7 2026"
+2022,DNP,turned_away,4583,V,"AACN press release, May 2023"
+2023,DNP,turned_away,4225,V,"AACN press release, April 2024"
+2024,DNP,turned_away,5366,V,"AACN press release, June 2025"
+2025,DNP,turned_away,9859,V,"AACN press release, May 7 2026"
+2011,Entry-level BSN,turned_away,58327,V,Chart in 2021 AACN Annual Report
+2012,Entry-level BSN,turned_away,58114,V,Chart in 2021 AACN Annual Report
+2013,Entry-level BSN,turned_away,57994,V,Chart in 2021 AACN Annual Report
+2014,Entry-level BSN,turned_away,50681,V,Chart in 2021 AACN Annual Report
+2015,Entry-level BSN,turned_away,47341,V,Chart in 2021 AACN Annual Report
+2016,Entry-level BSN,turned_away,50598,V,Chart in 2021 AACN Annual Report
+2017,Entry-level BSN,turned_away,56397,V,Chart in 2021 AACN Annual Report
+2018,Entry-level BSN,turned_away,60085,V,Chart in 2021 AACN Annual Report
+2019,Entry-level BSN,turned_away,67785,V,Chart in 2021 AACN Annual Report
+2020,Entry-level BSN,turned_away,66274,V,Chart in 2021 AACN Annual Report
+2022,Entry-level BSN,turned_away,66261,V,"AACN press release, May 2023"
+2023,Entry-level BSN,turned_away,55111,V,"AACN press release, April 2024"
+2024,Entry-level BSN,turned_away,65398,V,"AACN press release, June 2025"
+2025,Entry-level BSN,turned_away,75255,V,"AACN press release, May 7 2026"
+2022,Master's,turned_away,5907,V,"AACN press release, May 2023"
+2023,Master's,turned_away,5491,V,"AACN press release, April 2024"
+2024,Master's,turned_away,7603,V,"AACN press release, June 2025"
+2025,Master's,turned_away,6496,V,"AACN press release, May 7 2026"
+2022,PhD,turned_away,201,V,"AACN press release, May 2023"
+2023,PhD,turned_away,236,V,"AACN press release, April 2024"
+2024,PhD,turned_away,265,V,"AACN press release, June 2025"
+2025,PhD,turned_away,500,V,"AACN press release, May 7 2026"
+2022,RN-to-BSN,turned_away,1239,V,"AACN press release, May 2023"
+2023,RN-to-BSN,turned_away,703,V,"AACN press release, April 2024"
+2024,RN-to-BSN,turned_away,1530,V,"AACN press release, June 2025"
+2025,RN-to-BSN,turned_away,1066,V,"AACN press release, May 7 2026"
+</script>
+</body></html>

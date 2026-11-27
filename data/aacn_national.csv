@@ -1,0 +1,362 @@
+year,program,metric,value,quality,source
+2003,DNP,enrollment,70,V,"AACN press release, May 7 2026"
+2007,DNP,enrollment,1874,V,2008 AACN Annual Report (fall 2007 survey)
+2008,DNP,enrollment,3416,V,2009 AACN Annual Report (fall 2008 survey)
+2009,DNP,enrollment,5165,V,2010 AACN Annual Report (fall 2009 survey)
+2010,DNP,enrollment,7034,V,2011 AACN Annual Report (fall 2010 survey)
+2011,DNP,enrollment,9094,V,2012 AACN Annual Report (fall 2011 survey)
+2012,DNP,enrollment,11575,V,2013 AACN Annual Report (fall 2012 survey)
+2013,DNP,enrollment,14688,V,2014 AACN Annual Report (fall 2013 survey)
+2014,DNP,enrollment,18352,V,2015 AACN Annual Report (fall 2014 survey)
+2016,DNP,enrollment,25289,V,2017 AACN Annual Report (fall 2016 survey)
+2017,DNP,enrollment,29093,V,2018 AACN Annual Report (fall 2017 survey)
+2018,DNP,enrollment,32678,V,2019 AACN Annual Report (fall 2018 survey)
+2019,DNP,enrollment,36069,V,2020 AACN Annual Report (fall 2019 survey)
+2020,DNP,enrollment,39530,V,2021 AACN Annual Report (fall 2020 survey)
+2021,DNP,enrollment,40834,V,2022 AACN Annual Report (fall 2021 survey)
+2022,DNP,enrollment,41021,V,Highlights from AACN 2022 Annual Survey
+2023,DNP,enrollment,41831,V,Highlights from AACN 2023 Annual Survey
+2024,DNP,enrollment,42767,V,Highlights from AACN 2024 Annual Survey
+2025,DNP,enrollment,44976,V,"AACN press release, May 7 2026"
+2006,Entry-level BSN,enrollment,133578,V,2007 AACN Annual Report (fall 2006 survey)
+2007,Entry-level BSN,enrollment,141735,V,2008 AACN Annual Report (fall 2007 survey)
+2008,Entry-level BSN,enrollment,145845,V,2009 AACN Annual Report (fall 2008 survey)
+2009,Entry-level BSN,enrollment,151378,V,2010 AACN Annual Report (fall 2009 survey)
+2010,Entry-level BSN,enrollment,161540,V,2011 AACN Annual Report (fall 2010 survey)
+2011,Entry-level BSN,enrollment,169125,V,2012 AACN Annual Report (fall 2011 survey)
+2012,Entry-level BSN,enrollment,174644,V,2013 AACN Annual Report (fall 2012 survey)
+2013,Entry-level BSN,enrollment,180942,V,2014 AACN Annual Report (fall 2013 survey)
+2014,Entry-level BSN,enrollment,189729,V,2015 AACN Annual Report (fall 2014 survey)
+2016,Entry-level BSN,enrollment,201517,V,2017 AACN Annual Report (fall 2016 survey)
+2017,Entry-level BSN,enrollment,211450,V,2018 AACN Annual Report (fall 2017 survey)
+2018,Entry-level BSN,enrollment,223846,V,2019 AACN Annual Report (fall 2018 survey)
+2019,Entry-level BSN,enrollment,237544,V,2020 AACN Annual Report (fall 2019 survey)
+2020,Entry-level BSN,enrollment,251145,V,2021 AACN Annual Report (fall 2020 survey)
+2021,Entry-level BSN,enrollment,256578,V,2022 AACN Annual Report (fall 2021 survey)
+2022,Entry-level BSN,enrollment,254630,V,Highlights from AACN 2022 Annual Survey
+2023,Entry-level BSN,enrollment,255455,V,Highlights from AACN 2023 Annual Survey
+2024,Entry-level BSN,enrollment,267889,V,Highlights from AACN 2024 Annual Survey
+2025,Entry-level BSN,enrollment,283303,V,"AACN press release, May 7 2026"
+2004,Master's,enrollment,42751,V,2005 AACN Annual Report (fall 2004 survey)
+2005,Master's,enrollment,44452,V,2006 AACN Annual Report (fall 2005 survey)
+2006,Master's,enrollment,56028,V,2007 AACN Annual Report (fall 2006 survey)
+2007,Master's,enrollment,62451,V,2008 AACN Annual Report (fall 2007 survey)
+2008,Master's,enrollment,69565,V,2009 AACN Annual Report (fall 2008 survey)
+2009,Master's,enrollment,77146,V,2010 AACN Annual Report (fall 2009 survey)
+2010,Master's,enrollment,86746,V,2011 AACN Annual Report (fall 2010 survey)
+2011,Master's,enrollment,94480,V,2012 AACN Annual Report (fall 2011 survey)
+2012,Master's,enrollment,101616,V,2013 AACN Annual Report (fall 2012 survey)
+2013,Master's,enrollment,108490,V,2014 AACN Annual Report (fall 2013 survey)
+2014,Master's,enrollment,113788,V,2015 AACN Annual Report (fall 2014 survey)
+2016,Master's,enrollment,128644,V,2017 AACN Annual Report (fall 2016 survey)
+2017,Master's,enrollment,134777,V,2018 AACN Annual Report (fall 2017 survey)
+2018,Master's,enrollment,142551,V,2019 AACN Annual Report (fall 2018 survey)
+2019,Master's,enrollment,146403,V,2020 AACN Annual Report (fall 2019 survey)
+2020,Master's,enrollment,152341,V,2021 AACN Annual Report (fall 2020 survey)
+2021,Master's,enrollment,145565,V,2022 AACN Annual Report (fall 2021 survey)
+2022,Master's,enrollment,131524,V,Highlights from AACN 2022 Annual Survey
+2023,Master's,enrollment,130348,V,Highlights from AACN 2023 Annual Survey
+2024,Master's,enrollment,136476,V,Highlights from AACN 2024 Annual Survey
+2025,Master's,enrollment,146718,V,"AACN press release, May 7 2026"
+2004,PhD,enrollment,3439,V,2005 AACN Annual Report (fall 2004 survey)
+2005,PhD,enrollment,3661,V,2006 AACN Annual Report (fall 2005 survey)
+2006,PhD,enrollment,3927,V,2007 AACN Annual Report (fall 2006 survey)
+2007,PhD,enrollment,3982,V,2008 AACN Annual Report (fall 2007 survey)
+2008,PhD,enrollment,3976,V,2009 AACN Annual Report (fall 2008 survey)
+2009,PhD,enrollment,4177,V,2010 AACN Annual Report (fall 2009 survey)
+2010,PhD,enrollment,4611,V,2011 AACN Annual Report (fall 2010 survey)
+2011,PhD,enrollment,4907,V,2012 AACN Annual Report (fall 2011 survey)
+2012,PhD,enrollment,5110,V,2013 AACN Annual Report (fall 2012 survey)
+2013,PhD,enrollment,5145,V,2014 AACN Annual Report (fall 2013 survey)
+2014,PhD,enrollment,5290,V,2015 AACN Annual Report (fall 2014 survey)
+2016,PhD,enrollment,4912,V,2017 AACN Annual Report (fall 2016 survey)
+2017,PhD,enrollment,4632,V,2018 AACN Annual Report (fall 2017 survey)
+2018,PhD,enrollment,4698,V,2019 AACN Annual Report (fall 2018 survey)
+2019,PhD,enrollment,4568,V,2020 AACN Annual Report (fall 2019 survey)
+2020,PhD,enrollment,4626,V,2021 AACN Annual Report (fall 2020 survey)
+2021,PhD,enrollment,4476,V,2022 AACN Annual Report (fall 2021 survey)
+2022,PhD,enrollment,4381,V,Highlights from AACN 2022 Annual Survey
+2023,PhD,enrollment,4244,V,Highlights from AACN 2023 Annual Survey
+2024,PhD,enrollment,4223,V,Highlights from AACN 2024 Annual Survey
+2025,PhD,enrollment,4077,V,"AACN press release, May 7 2026"
+2002,RN-to-BSN,enrollment,30684,V,"AACN press releases (2022, 2024)"
+2003,RN-to-BSN,enrollment,31215,V,"AACN RN-to-BSN Expectations white paper, citing AACN 2004 survey"
+2004,RN-to-BSN,enrollment,34523,E,"Estimate: the 2003 count (31,215) carried forward with AACN's same-school changes for 2004 (+6.2%), 2005 (+8.3%) and 2006 (+14.8%), each scaled up by the same 4.1% so the chain lands on the published 2006 count (46,549); the extra growth reflects more schools responding."
+2005,RN-to-BSN,enrollment,38936,E,"Estimate: the 2003 count (31,215) carried forward with AACN's same-school changes for 2004 (+6.2%), 2005 (+8.3%) and 2006 (+14.8%), each scaled up by the same 4.1% so the chain lands on the published 2006 count (46,549); the extra growth reflects more schools responding."
+2006,RN-to-BSN,enrollment,46549,V,2007 AACN Annual Report (fall 2006 survey)
+2007,RN-to-BSN,enrollment,51902,E,"Estimate: the 2006 count (46,549) increased by AACN's reported +11.5% same-school change for 2007."
+2008,RN-to-BSN,enrollment,55562,V,2009 AACN Annual Report (fall 2008 survey)
+2009,RN-to-BSN,enrollment,63155,V,2010 AACN Annual Report (fall 2009 survey)
+2010,RN-to-BSN,enrollment,77259,V,2011 AACN Annual Report (fall 2010 survey)
+2011,RN-to-BSN,enrollment,89975,V,2012 AACN Annual Report (fall 2011 survey)
+2012,RN-to-BSN,enrollment,102302,V,2013 AACN Annual Report (fall 2012 survey)
+2013,RN-to-BSN,enrollment,118176,V,2014 AACN Annual Report (fall 2013 survey)
+2014,RN-to-BSN,enrollment,130345,V,2015 AACN Annual Report (fall 2014 survey)
+2015,RN-to-BSN,enrollment,135969,E,"Estimate: the 2016 count (137,285) minus the 1,316-student increase AACN reported from 2015 to 2016."
+2016,RN-to-BSN,enrollment,137285,V,2017 AACN Annual Report (fall 2016 survey)
+2017,RN-to-BSN,enrollment,133494,V,2018 AACN Annual Report (fall 2017 survey)
+2018,RN-to-BSN,enrollment,139587,V,2019 AACN Annual Report (fall 2018 survey)
+2019,RN-to-BSN,enrollment,135802,V,2020 AACN Annual Report (fall 2019 survey)
+2020,RN-to-BSN,enrollment,132440,V,2021 AACN Annual Report (fall 2020 survey)
+2021,RN-to-BSN,enrollment,118911,V,2022 AACN Annual Report (fall 2021 survey)
+2022,RN-to-BSN,enrollment,98734,V,Highlights from AACN 2022 Annual Survey
+2023,RN-to-BSN,enrollment,88960,V,Highlights from AACN 2023 Annual Survey
+2024,RN-to-BSN,enrollment,90369,V,Highlights from AACN 2024 Annual Survey
+2025,RN-to-BSN,enrollment,92447,V,"AACN press release, May 7 2026"
+2008,DNP,graduates,362,V,2009 AACN Annual Report (fall 2008 survey)
+2009,DNP,graduates,660,V,2010 AACN Annual Report (fall 2009 survey)
+2010,DNP,graduates,1282,V,2011 AACN Annual Report (fall 2010 survey)
+2011,DNP,graduates,1595,V,2012 AACN Annual Report (fall 2011 survey)
+2012,DNP,graduates,1858,V,2013 AACN Annual Report (fall 2012 survey)
+2013,DNP,graduates,2443,V,2014 AACN Annual Report (fall 2013 survey)
+2014,DNP,graduates,3065,V,2015 AACN Annual Report (fall 2014 survey)
+2016,DNP,graduates,4855,V,2017 AACN Annual Report (fall 2016 survey)
+2017,DNP,graduates,6090,V,2018 AACN Annual Report (fall 2017 survey)
+2018,DNP,graduates,7039,V,2019 AACN Annual Report (fall 2018 survey)
+2019,DNP,graduates,7944,V,2020 AACN Annual Report (fall 2019 survey)
+2020,DNP,graduates,9158,V,2021 AACN Annual Report (fall 2020 survey)
+2021,DNP,graduates,10086,V,2022 AACN Annual Report (fall 2021 survey)
+2022,DNP,graduates,11149,V,Highlights from AACN 2022 Annual Survey
+2023,DNP,graduates,11718,V,Highlights from AACN 2023 Annual Survey
+2024,DNP,graduates,12336,V,Highlights from AACN 2024 Annual Survey
+2006,Entry-level BSN,graduates,37851,V,2007 AACN Annual Report (fall 2006 survey)
+2008,Entry-level BSN,graduates,45339,V,2009 AACN Annual Report (fall 2008 survey)
+2009,Entry-level BSN,graduates,47121,V,2010 AACN Annual Report (fall 2009 survey)
+2010,Entry-level BSN,graduates,51039,V,2011 AACN Annual Report (fall 2010 survey)
+2011,Entry-level BSN,graduates,52922,V,2012 AACN Annual Report (fall 2011 survey)
+2012,Entry-level BSN,graduates,56657,V,2013 AACN Annual Report (fall 2012 survey)
+2013,Entry-level BSN,graduates,60188,V,2014 AACN Annual Report (fall 2013 survey)
+2014,Entry-level BSN,graduates,63857,V,2015 AACN Annual Report (fall 2014 survey)
+2016,Entry-level BSN,graduates,68015,V,2017 AACN Annual Report (fall 2016 survey)
+2017,Entry-level BSN,graduates,71025,V,2018 AACN Annual Report (fall 2017 survey)
+2018,Entry-level BSN,graduates,74244,V,2019 AACN Annual Report (fall 2018 survey)
+2019,Entry-level BSN,graduates,78394,V,2020 AACN Annual Report (fall 2019 survey)
+2020,Entry-level BSN,graduates,82380,V,2021 AACN Annual Report (fall 2020 survey)
+2021,Entry-level BSN,graduates,87889,V,2022 AACN Annual Report (fall 2021 survey)
+2022,Entry-level BSN,graduates,91428,V,Highlights from AACN 2022 Annual Survey
+2023,Entry-level BSN,graduates,91654,V,Highlights from AACN 2023 Annual Survey
+2024,Entry-level BSN,graduates,91541,V,Highlights from AACN 2024 Annual Survey
+2006,Master's,graduates,13470,V,2007 AACN Annual Report (fall 2006 survey)
+2008,Master's,graduates,17247,V,2009 AACN Annual Report (fall 2008 survey)
+2009,Master's,graduates,19063,V,2010 AACN Annual Report (fall 2009 survey)
+2010,Master's,graduates,21730,V,2011 AACN Annual Report (fall 2010 survey)
+2011,Master's,graduates,24311,V,2012 AACN Annual Report (fall 2011 survey)
+2012,Master's,graduates,27855,V,2013 AACN Annual Report (fall 2012 survey)
+2013,Master's,graduates,30664,V,2014 AACN Annual Report (fall 2013 survey)
+2014,Master's,graduates,33250,V,2015 AACN Annual Report (fall 2014 survey)
+2016,Master's,graduates,40305,V,2017 AACN Annual Report (fall 2016 survey)
+2017,Master's,graduates,43520,V,2018 AACN Annual Report (fall 2017 survey)
+2018,Master's,graduates,46622,V,2019 AACN Annual Report (fall 2018 survey)
+2019,Master's,graduates,49895,V,2020 AACN Annual Report (fall 2019 survey)
+2020,Master's,graduates,51386,V,2021 AACN Annual Report (fall 2020 survey)
+2021,Master's,graduates,52824,V,2022 AACN Annual Report (fall 2021 survey)
+2022,Master's,graduates,52121,V,Highlights from AACN 2022 Annual Survey
+2023,Master's,graduates,50127,V,Highlights from AACN 2023 Annual Survey
+2024,Master's,graduates,50157,V,Highlights from AACN 2024 Annual Survey
+2006,PhD,graduates,437,V,2007 AACN Annual Report (fall 2006 survey)
+2008,PhD,graduates,555,V,2009 AACN Annual Report (fall 2008 survey)
+2009,PhD,graduates,567,V,2010 AACN Annual Report (fall 2009 survey)
+2010,PhD,graduates,533,V,2011 AACN Annual Report (fall 2010 survey)
+2011,PhD,graduates,601,V,2012 AACN Annual Report (fall 2011 survey)
+2012,PhD,graduates,620,V,2013 AACN Annual Report (fall 2012 survey)
+2013,PhD,graduates,628,V,2014 AACN Annual Report (fall 2013 survey)
+2014,PhD,graduates,743,V,2015 AACN Annual Report (fall 2014 survey)
+2016,PhD,graduates,755,V,2017 AACN Annual Report (fall 2016 survey)
+2017,PhD,graduates,796,V,2018 AACN Annual Report (fall 2017 survey)
+2018,PhD,graduates,802,V,2019 AACN Annual Report (fall 2018 survey)
+2019,PhD,graduates,804,V,2020 AACN Annual Report (fall 2019 survey)
+2020,PhD,graduates,760,V,2021 AACN Annual Report (fall 2020 survey)
+2021,PhD,graduates,733,V,2022 AACN Annual Report (fall 2021 survey)
+2022,PhD,graduates,713,V,Highlights from AACN 2022 Annual Survey
+2023,PhD,graduates,742,V,Highlights from AACN 2023 Annual Survey
+2024,PhD,graduates,725,V,Highlights from AACN 2024 Annual Survey
+2006,RN-to-BSN,graduates,13232,V,2007 AACN Annual Report (fall 2006 survey)
+2008,RN-to-BSN,graduates,16802,V,2009 AACN Annual Report (fall 2008 survey)
+2009,RN-to-BSN,graduates,19606,V,2010 AACN Annual Report (fall 2009 survey)
+2010,RN-to-BSN,graduates,22531,V,2011 AACN Annual Report (fall 2010 survey)
+2011,RN-to-BSN,graduates,27845,V,2012 AACN Annual Report (fall 2011 survey)
+2012,RN-to-BSN,graduates,34623,V,2013 AACN Annual Report (fall 2012 survey)
+2013,RN-to-BSN,graduates,40218,V,2014 AACN Annual Report (fall 2013 survey)
+2014,RN-to-BSN,graduates,47777,V,2015 AACN Annual Report (fall 2014 survey)
+2016,RN-to-BSN,graduates,60837,V,2017 AACN Annual Report (fall 2016 survey)
+2017,RN-to-BSN,graduates,62725,V,2018 AACN Annual Report (fall 2017 survey)
+2018,RN-to-BSN,graduates,66530,V,2019 AACN Annual Report (fall 2018 survey)
+2019,RN-to-BSN,graduates,66265,V,2020 AACN Annual Report (fall 2019 survey)
+2020,RN-to-BSN,graduates,69203,V,2021 AACN Annual Report (fall 2020 survey)
+2021,RN-to-BSN,graduates,67805,V,2022 AACN Annual Report (fall 2021 survey)
+2022,RN-to-BSN,graduates,61764,V,Highlights from AACN 2022 Annual Survey
+2023,RN-to-BSN,graduates,52803,V,Highlights from AACN 2023 Annual Survey
+2024,RN-to-BSN,graduates,52220,V,Highlights from AACN 2024 Annual Survey
+2014,DNP,pct_change,26.2,V,AACN press release or annual report for that survey year
+2017,DNP,pct_change,15.0,V,AACN press release or annual report for that survey year
+2019,DNP,pct_change,10.3,V,AACN press release or annual report for that survey year
+2021,DNP,pct_change,4.0,V,AACN press release or annual report for that survey year
+2022,DNP,pct_change,0.6,V,AACN press release or annual report for that survey year
+2023,DNP,pct_change,2.0,V,AACN press release or annual report for that survey year
+2024,DNP,pct_change,2.2,V,AACN press release or annual report for that survey year
+2025,DNP,pct_change,5.9,V,AACN press release or annual report for that survey year
+2004,Entry-level BSN,pct_change,14.1,V,AACN press release or annual report for that survey year
+2005,Entry-level BSN,pct_change,9.6,V,AACN press release or annual report for that survey year
+2014,Entry-level BSN,pct_change,4.2,V,AACN press release or annual report for that survey year
+2016,Entry-level BSN,pct_change,3.6,C,Chart in AACN May 2026 release (years inferred)
+2017,Entry-level BSN,pct_change,4.3,V,AACN press release or annual report for that survey year
+2018,Entry-level BSN,pct_change,5.7,C,Chart in AACN May 2026 release (years inferred)
+2019,Entry-level BSN,pct_change,5.1,V,AACN press release or annual report for that survey year
+2020,Entry-level BSN,pct_change,5.6,V,AACN press release or annual report for that survey year
+2021,Entry-level BSN,pct_change,3.3,V,AACN press release or annual report for that survey year
+2022,Entry-level BSN,pct_change,-1.4,V,AACN press release or annual report for that survey year
+2023,Entry-level BSN,pct_change,0.3,V,AACN press release or annual report for that survey year
+2024,Entry-level BSN,pct_change,4.9,V,AACN press release or annual report for that survey year
+2025,Entry-level BSN,pct_change,7.6,V,AACN press release or annual report for that survey year
+2004,Master's,pct_change,13.7,V,AACN press release or annual report for that survey year
+2005,Master's,pct_change,6.6,V,AACN press release or annual report for that survey year
+2006,Master's,pct_change,18.1,V,AACN press release or annual report for that survey year
+2007,Master's,pct_change,11.7,V,AACN press release or annual report for that survey year
+2014,Master's,pct_change,6.6,V,AACN press release or annual report for that survey year
+2017,Master's,pct_change,5.2,V,AACN press release or annual report for that survey year
+2019,Master's,pct_change,2.4,V,AACN press release or annual report for that survey year
+2020,Master's,pct_change,4.1,V,AACN press release or annual report for that survey year
+2022,Master's,pct_change,-9.4,V,AACN press release or annual report for that survey year
+2023,Master's,pct_change,-0.9,V,AACN press release or annual report for that survey year
+2024,Master's,pct_change,4.8,V,AACN press release or annual report for that survey year
+2025,Master's,pct_change,6.8,V,AACN press release or annual report for that survey year
+2004,PhD,pct_change,7.3,V,AACN press release or annual report for that survey year
+2005,PhD,pct_change,6.5,V,AACN press release or annual report for that survey year
+2007,PhD,pct_change,0.9,V,AACN press release or annual report for that survey year
+2019,PhD,pct_change,-2.4,V,AACN press release or annual report for that survey year
+2021,PhD,pct_change,-0.7,V,AACN press release or annual report for that survey year
+2022,PhD,pct_change,-4.1,V,AACN press release or annual report for that survey year
+2023,PhD,pct_change,-3.1,V,AACN press release or annual report for that survey year
+2024,PhD,pct_change,-0.5,V,AACN press release or annual report for that survey year
+2025,PhD,pct_change,-3.05,V,AACN press release or annual report for that survey year
+2004,RN-to-BSN,pct_change,6.2,V,AACN press release or annual report for that survey year
+2005,RN-to-BSN,pct_change,8.3,V,AACN press release or annual report for that survey year
+2006,RN-to-BSN,pct_change,14.8,V,AACN press release or annual report for that survey year
+2007,RN-to-BSN,pct_change,11.5,V,AACN press release or annual report for that survey year
+2011,RN-to-BSN,pct_change,13.4,V,AACN press release or annual report for that survey year
+2012,RN-to-BSN,pct_change,15.5,V,AACN press release or annual report for that survey year
+2013,RN-to-BSN,pct_change,15.2,V,AACN press release or annual report for that survey year
+2014,RN-to-BSN,pct_change,10.4,V,AACN press release or annual report for that survey year
+2017,RN-to-BSN,pct_change,-2.0,V,AACN press release or annual report for that survey year
+2019,RN-to-BSN,pct_change,-3.8,V,AACN press release or annual report for that survey year
+2020,RN-to-BSN,pct_change,-2.6,V,AACN press release or annual report for that survey year
+2021,RN-to-BSN,pct_change,-9.6,V,AACN press release or annual report for that survey year
+2022,RN-to-BSN,pct_change,-16.9,V,AACN press release or annual report for that survey year
+2023,RN-to-BSN,pct_change,-9.9,V,AACN press release or annual report for that survey year
+2024,RN-to-BSN,pct_change,1.6,V,AACN press release or annual report for that survey year
+2025,RN-to-BSN,pct_change,2.0,V,AACN press release or annual report for that survey year
+2016,DNP,programs,303,V,2017 AACN Annual Report (fall 2016 survey)
+2017,DNP,programs,344,V,2018 AACN Annual Report (fall 2017 survey)
+2018,DNP,programs,354,V,2019 AACN Annual Report (fall 2018 survey)
+2019,DNP,programs,367,V,2020 AACN Annual Report (fall 2019 survey)
+2020,DNP,programs,377,V,2021 AACN Annual Report (fall 2020 survey)
+2021,DNP,programs,407,V,2022 AACN Annual Report (fall 2021 survey)
+2022,DNP,programs,426,V,Highlights from AACN 2022 Annual Survey
+2023,DNP,programs,433,V,Highlights from AACN 2023 Annual Survey
+2024,DNP,programs,439,V,Highlights from AACN 2024 Annual Survey
+2025,DNP,programs,452,V,"AACN press release, May 7 2026"
+2017,Entry-level BSN,programs,770,V,2018 AACN Annual Report (fall 2017 survey)
+2018,Entry-level BSN,programs,782,V,2019 AACN Annual Report (fall 2018 survey)
+2019,Entry-level BSN,programs,793,V,2020 AACN Annual Report (fall 2019 survey)
+2020,Entry-level BSN,programs,778,V,2021 AACN Annual Report (fall 2020 survey)
+2021,Entry-level BSN,programs,830,V,2022 AACN Annual Report (fall 2021 survey)
+2022,Entry-level BSN,programs,844,V,Highlights from AACN 2022 Annual Survey
+2023,Entry-level BSN,programs,858,V,Highlights from AACN 2023 Annual Survey
+2024,Entry-level BSN,programs,869,V,Highlights from AACN 2024 Annual Survey
+2025,Entry-level BSN,programs,893,V,"AACN press release, May 7 2026"
+2017,Master's,programs,598,V,2018 AACN Annual Report (fall 2017 survey)
+2018,Master's,programs,602,V,2019 AACN Annual Report (fall 2018 survey)
+2019,Master's,programs,618,V,2020 AACN Annual Report (fall 2019 survey)
+2020,Master's,programs,608,V,2021 AACN Annual Report (fall 2020 survey)
+2021,Master's,programs,637,V,2022 AACN Annual Report (fall 2021 survey)
+2022,Master's,programs,659,V,Highlights from AACN 2022 Annual Survey
+2023,Master's,programs,656,V,Highlights from AACN 2023 Annual Survey
+2024,Master's,programs,655,V,Highlights from AACN 2024 Annual Survey
+2025,Master's,programs,669,V,"AACN press release, May 7 2026"
+2016,PhD,programs,134,V,2017 AACN Annual Report (fall 2016 survey)
+2017,PhD,programs,138,V,2018 AACN Annual Report (fall 2017 survey)
+2018,PhD,programs,143,V,2019 AACN Annual Report (fall 2018 survey)
+2019,PhD,programs,146,V,2020 AACN Annual Report (fall 2019 survey)
+2020,PhD,programs,147,V,2021 AACN Annual Report (fall 2020 survey)
+2021,PhD,programs,149,V,2022 AACN Annual Report (fall 2021 survey)
+2022,PhD,programs,149,V,Highlights from AACN 2022 Annual Survey
+2023,PhD,programs,151,V,Highlights from AACN 2023 Annual Survey
+2024,PhD,programs,149,V,Highlights from AACN 2024 Annual Survey
+2016,RN-to-BSN,programs,747,V,2017 AACN Annual Report (fall 2016 survey)
+2017,RN-to-BSN,programs,739,V,2018 AACN Annual Report (fall 2017 survey)
+2018,RN-to-BSN,programs,777,V,2019 AACN Annual Report (fall 2018 survey)
+2019,RN-to-BSN,programs,722,V,2020 AACN Annual Report (fall 2019 survey)
+2020,RN-to-BSN,programs,776,V,2021 AACN Annual Report (fall 2020 survey)
+2021,RN-to-BSN,programs,781,V,2022 AACN Annual Report (fall 2021 survey)
+2022,RN-to-BSN,programs,747,V,Highlights from AACN 2022 Annual Survey
+2023,RN-to-BSN,programs,706,V,Highlights from AACN 2023 Annual Survey
+2024,RN-to-BSN,programs,681,V,Highlights from AACN 2024 Annual Survey
+2025,RN-to-BSN,programs,701,V,"AACN Degree Completion fact sheet, May 2026"
+2006,Responding schools,response_rate,87.0,V,2007 AACN Annual Report (fall 2006 survey)
+2007,Responding schools,response_rate,86.0,V,2008 AACN Annual Report (fall 2007 survey)
+2008,Responding schools,response_rate,87.0,V,2009 AACN Annual Report (fall 2008 survey)
+2009,Responding schools,response_rate,87.7,V,2010 AACN Annual Report (fall 2009 survey)
+2010,Responding schools,response_rate,88.1,V,2011 AACN Annual Report (fall 2010 survey)
+2011,Responding schools,response_rate,87.5,V,2012 AACN Annual Report (fall 2011 survey)
+2012,Responding schools,response_rate,86.9,V,2013 AACN Annual Report (fall 2012 survey)
+2013,Responding schools,response_rate,90.0,V,2014 AACN Annual Report (fall 2013 survey)
+2014,Responding schools,response_rate,88.6,V,2015 AACN Annual Report (fall 2014 survey)
+2016,Responding schools,response_rate,89.2,V,2017 AACN Annual Report (fall 2016 survey)
+2017,Responding schools,response_rate,88.8,V,2018 AACN Annual Report (fall 2017 survey)
+2018,Responding schools,response_rate,88.9,V,2019 AACN Annual Report (fall 2018 survey)
+2019,Responding schools,response_rate,90.7,V,2020 AACN Annual Report (fall 2019 survey)
+2020,Responding schools,response_rate,92.4,V,2021 AACN Annual Report (fall 2020 survey)
+2021,Responding schools,response_rate,91.2,V,2022 AACN Annual Report (fall 2021 survey)
+2022,Responding schools,response_rate,90.6,V,Highlights from AACN 2022 Annual Survey
+2023,Responding schools,response_rate,90.1,V,Highlights from AACN 2023 Annual Survey
+2024,Responding schools,response_rate,89.4,V,Highlights from AACN 2024 Annual Survey
+2025,Responding schools,response_rate,89.5,V,"AACN press release, May 7 2026"
+2006,Responding schools,schools,628,V,2007 AACN Annual Report (fall 2006 survey)
+2007,Responding schools,schools,645,V,2008 AACN Annual Report (fall 2007 survey)
+2008,Responding schools,schools,663,V,2009 AACN Annual Report (fall 2008 survey)
+2009,Responding schools,schools,683,V,2010 AACN Annual Report (fall 2009 survey)
+2010,Responding schools,schools,706,V,2011 AACN Annual Report (fall 2010 survey)
+2011,Responding schools,schools,733,V,2012 AACN Annual Report (fall 2011 survey)
+2012,Responding schools,schools,742,V,2013 AACN Annual Report (fall 2012 survey)
+2013,Responding schools,schools,776,V,2014 AACN Annual Report (fall 2013 survey)
+2014,Responding schools,schools,816,V,2015 AACN Annual Report (fall 2014 survey)
+2016,Responding schools,schools,874,V,2017 AACN Annual Report (fall 2016 survey)
+2017,Responding schools,schools,896,V,2018 AACN Annual Report (fall 2017 survey)
+2018,Responding schools,schools,909,V,2019 AACN Annual Report (fall 2018 survey)
+2019,Responding schools,schools,933,V,2020 AACN Annual Report (fall 2019 survey)
+2020,Responding schools,schools,956,V,2021 AACN Annual Report (fall 2020 survey)
+2021,Responding schools,schools,964,V,2022 AACN Annual Report (fall 2021 survey)
+2022,Responding schools,schools,974,V,Highlights from AACN 2022 Annual Survey
+2023,Responding schools,schools,975,V,Highlights from AACN 2023 Annual Survey
+2024,Responding schools,schools,964,V,Highlights from AACN 2024 Annual Survey
+2025,Responding schools,schools,998,V,"AACN press release, May 7 2026"
+2022,DNP,turned_away,4583,V,"AACN press release, May 2023"
+2023,DNP,turned_away,4225,V,"AACN press release, April 2024"
+2024,DNP,turned_away,5366,V,"AACN press release, June 2025"
+2025,DNP,turned_away,9859,V,"AACN press release, May 7 2026"
+2011,Entry-level BSN,turned_away,58327,V,Chart in 2021 AACN Annual Report
+2012,Entry-level BSN,turned_away,58114,V,Chart in 2021 AACN Annual Report
+2013,Entry-level BSN,turned_away,57994,V,Chart in 2021 AACN Annual Report
+2014,Entry-level BSN,turned_away,50681,V,Chart in 2021 AACN Annual Report
+2015,Entry-level BSN,turned_away,47341,V,Chart in 2021 AACN Annual Report
+2016,Entry-level BSN,turned_away,50598,V,Chart in 2021 AACN Annual Report
+2017,Entry-level BSN,turned_away,56397,V,Chart in 2021 AACN Annual Report
+2018,Entry-level BSN,turned_away,60085,V,Chart in 2021 AACN Annual Report
+2019,Entry-level BSN,turned_away,67785,V,Chart in 2021 AACN Annual Report
+2020,Entry-level BSN,turned_away,66274,V,Chart in 2021 AACN Annual Report
+2022,Entry-level BSN,turned_away,66261,V,"AACN press release, May 2023"
+2023,Entry-level BSN,turned_away,55111,V,"AACN press release, April 2024"
+2024,Entry-level BSN,turned_away,65398,V,"AACN press release, June 2025"
+2025,Entry-level BSN,turned_away,75255,V,"AACN press release, May 7 2026"
+2022,Master's,turned_away,5907,V,"AACN press release, May 2023"
+2023,Master's,turned_away,5491,V,"AACN press release, April 2024"
+2024,Master's,turned_away,7603,V,"AACN press release, June 2025"
+2025,Master's,turned_away,6496,V,"AACN press release, May 7 2026"
+2022,PhD,turned_away,201,V,"AACN press release, May 2023"
+2023,PhD,turned_away,236,V,"AACN press release, April 2024"
+2024,PhD,turned_away,265,V,"AACN press release, June 2025"
+2025,PhD,turned_away,500,V,"AACN press release, May 7 2026"
+2022,RN-to-BSN,turned_away,1239,V,"AACN press release, May 2023"
+2023,RN-to-BSN,turned_away,703,V,"AACN press release, April 2024"
+2024,RN-to-BSN,turned_away,1530,V,"AACN press release, June 2025"
+2025,RN-to-BSN,turned_away,1066,V,"AACN press release, May 7 2026"

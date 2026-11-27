@@ -1,0 +1,442 @@
+<style>
+.ax{display:grid;gap:var(--cds-gap-lg);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.ax h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);line-height:1.15;margin:0;text-wrap:balance}
+.ax-take{margin:var(--cds-gap-sm) 0 0;color:var(--color-fg-muted);max-width:72ch}
+.ax-take b{color:var(--color-fg);font-weight:var(--cds-font-weight-medium);font-variant-numeric:tabular-nums}
+.ax-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg)}
+.ax-ctrl{display:grid;gap:var(--cds-gap-md)}
+.ax [hidden]{display:none!important}
+.ax>*,.ax-card>*{min-width:0}
+.ax-row{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm) var(--cds-gap-md);align-items:center}
+.ax-lab{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);min-width:6.5em}
+.ax-seg{display:inline-flex;flex-wrap:wrap;max-width:100%;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);overflow:hidden}
+.ax-seg button{flex:1 1 auto;font:inherit;font-size:var(--cds-font-size-caption);padding:8px 12px;min-height:36px;border:0;border-right:1px solid var(--color-border-line);background:var(--color-bg);color:var(--color-fg);cursor:pointer}
+.ax-seg button:last-child{border-right:0}
+.ax-seg button[aria-pressed=true]{background:var(--color-fg);color:var(--color-bg)}
+.ax-seg button:disabled{opacity:.4;cursor:default}
+.ax-chips{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.ax-pair{display:inline-flex;border:1px solid var(--color-border-line);border-radius:999px;overflow:hidden}
+.ax-pair button{font:inherit;font-size:var(--cds-font-size-caption);border:0;background:var(--color-bg);color:var(--color-fg);cursor:pointer;min-height:32px}
+.ax-chip{padding:4px 10px 4px 12px}
+.ax-chip[aria-pressed=true]{background:var(--color-fg)!important;color:var(--color-bg)!important}
+.ax-only{padding:4px 10px;border-left:1px solid var(--color-border-line)!important;color:var(--color-fg-muted)!important}
+.ax-allbtn{font:inherit;font-size:var(--cds-font-size-caption);background:none;border:0;color:var(--color-fg-muted);text-decoration:underline;cursor:pointer;padding:4px 2px}
+.ax-chips button:disabled{opacity:.4;cursor:default}
+.ax-range{position:relative;flex:1 1 220px;min-width:180px;max-width:520px;height:32px}
+.ax-range-track{position:absolute;left:10px;right:10px;top:14px;height:4px;border-radius:2px;background:var(--color-border-line)}
+.ax-range-fill{position:absolute;top:14px;height:4px;border-radius:2px;background:var(--color-fg)}
+.ax-range input[type=range]{position:absolute;left:0;top:0;width:100%;height:32px;margin:0;padding:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.ax-range input[type=range]::-webkit-slider-runnable-track{background:transparent;height:32px;border:0}
+.ax-range input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;pointer-events:auto;width:20px;height:20px;border-radius:50%;background:var(--color-bg);border:2px solid var(--color-fg);margin-top:6px;cursor:pointer;box-sizing:border-box}
+.ax-range input[type=range]::-moz-range-track{background:transparent;border:0}
+.ax-range input[type=range]::-moz-range-thumb{pointer-events:auto;width:20px;height:20px;border-radius:50%;background:var(--color-bg);border:2px solid var(--color-fg);cursor:pointer;box-sizing:border-box}
+.ax-range input[type=range]:focus-visible::-webkit-slider-thumb{outline:2px solid var(--color-fg);outline-offset:2px}
+.ax-rangelab{font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums;min-width:7ch}
+.ax-foothead{font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);margin:var(--cds-gap-md) 0 4px}
+.ax-foot{margin:0;padding-left:1.2em;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);max-width:90ch}
+.ax-foot li{margin:3px 0}
+.ax-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:var(--cds-gap-sm)}
+.ax-legend button{font:inherit;font-size:var(--cds-font-size-caption);display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--color-fg);cursor:pointer;padding:4px 0}
+.ax-legend i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.ax-fig{position:relative;min-height:320px}
+.ax-fig svg{display:block;width:100%;overflow:visible}
+.ax-fig .tick text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.ax-fig .domain{stroke:var(--cds-chart-axis)}
+.ax-fig .grid line{stroke:var(--cds-chart-grid)}
+.ax-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:8px 10px;font-size:var(--cds-font-size-caption);min-width:180px;z-index:2}
+.ax-tip table{border-collapse:collapse}.ax-tip td{padding:1px 4px}.ax-tip td.v{text-align:right;font-variant-numeric:tabular-nums}
+.ax-note{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:var(--cds-gap-sm) 0 0}
+.ax-scroll{overflow-x:auto}
+.ax table.ax-t{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.ax-t th,.ax-t td{padding:6px 8px;border-bottom:1px solid var(--color-border-line);text-align:right;white-space:nowrap}
+.ax-t th:first-child,.ax-t td:first-child{text-align:left;position:sticky;left:0;background:var(--color-panel)}
+.ax-t th{color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium)}
+.ax-t td.soft{color:var(--color-fg-muted);font-style:italic}
+.ax details{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.ax details p{margin:6px 0;max-width:80ch}
+.ax h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-sm)}
+</style>
+
+<div class="ax">
+  <header id="intro">
+    <h1>Baccalaureate and graduate nursing programs, AACN annual survey</h1>
+    <p class="ax-take" data-draw="takeaway">—</p>
+  </header>
+
+  <section class="ax-card ax-ctrl" id="controls" aria-label="Chart controls">
+    <div class="ax-row">
+      <span class="ax-lab">Measure</span>
+      <div class="ax-seg" id="seg-measure" role="group" aria-label="Measure">
+        <button type="button" data-v="enrollment" aria-pressed="true">Enrollment</button>
+        <button type="button" data-v="graduates" aria-pressed="false">Graduates</button>
+        <button type="button" data-v="programs" aria-pressed="false">Programs</button>
+        <button type="button" data-v="pct_change" aria-pressed="false">Yearly % change</button>
+        <button type="button" data-v="turned_away" aria-pressed="false">Applications turned away</button>
+        <button type="button" data-v="rn_share" aria-pressed="false">RN-to-BSN share</button>
+        <button type="button" data-v="schools" aria-pressed="false">Responding schools</button>
+        <button type="button" data-v="response_rate" aria-pressed="false">Response rate</button>
+      </div>
+    </div>
+    <div class="ax-row">
+      <span class="ax-lab">Scale</span>
+      <div class="ax-seg" id="seg-scale" role="group" aria-label="Scale">
+        <button type="button" data-v="lin" aria-pressed="true">Linear</button>
+        <button type="button" data-v="log" aria-pressed="false">Log (compare small programs)</button>
+      </div>
+    </div>
+    <div class="ax-row">
+      <span class="ax-lab">Years</span>
+      <div class="ax-range" id="year-range">
+        <div class="ax-range-track"></div>
+        <div class="ax-range-fill" id="range-fill" style="left:10px;right:10px"></div>
+        <input type="range" id="yr-from" min="2002" max="2025" step="1" value="2002" aria-label="First year shown">
+        <input type="range" id="yr-to" min="2002" max="2025" step="1" value="2025" aria-label="Last year shown">
+      </div>
+      <span class="ax-rangelab" data-draw="rangelabel">—</span>
+    </div>
+    <div class="ax-row" id="prog-row">
+      <span class="ax-lab">Programs</span>
+      <div class="ax-chips" id="prog-chips" role="group" aria-label="Programs to show">
+        <span class="ax-pair"><button type="button" class="ax-chip" data-p="Entry-level BSN" aria-pressed="true">Entry-level BSN</button><button type="button" class="ax-only" data-p="Entry-level BSN" aria-label="Show Entry-level BSN only">only</button></span>
+        <span class="ax-pair"><button type="button" class="ax-chip" data-p="RN-to-BSN" aria-pressed="true">RN-to-BSN</button><button type="button" class="ax-only" data-p="RN-to-BSN" aria-label="Show RN-to-BSN only">only</button></span>
+        <span class="ax-pair"><button type="button" class="ax-chip" data-p="Master's" aria-pressed="true">Master's</button><button type="button" class="ax-only" data-p="Master's" aria-label="Show Master's only">only</button></span>
+        <span class="ax-pair"><button type="button" class="ax-chip" data-p="DNP" aria-pressed="true">DNP</button><button type="button" class="ax-only" data-p="DNP" aria-label="Show DNP only">only</button></span>
+        <span class="ax-pair"><button type="button" class="ax-chip" data-p="PhD" aria-pressed="true">PhD</button><button type="button" class="ax-only" data-p="PhD" aria-label="Show PhD only">only</button></span>
+        <button type="button" class="ax-allbtn" id="prog-all">All</button>
+      </div>
+    </div>
+    <div class="ax-row"><button type="button" id="reset" style="font:inherit;font-size:var(--cds-font-size-caption);background:none;border:0;color:var(--color-fg-muted);text-decoration:underline;cursor:pointer;padding:4px 0">Reset all</button></div>
+  </section>
+
+  <section class="ax-card" id="chart">
+    <h2 data-draw="charttitle">—</h2>
+    <div class="ax-legend" data-draw="legend"></div>
+    <div class="ax-fig" data-draw="chart" data-source="series"></div>
+    <p class="ax-note">Filled points come straight from an AACN table or press release. Hollow points are estimates* worked out from AACN's published counts and % changes, or values read off an AACN chart; the notes under the table explain each one. Drag the Years slider to narrow the range. Dashed stretches cross years with no published figure. Use Programs above to show a subset or one program alone; clicking a legend entry also hides that program.</p>
+  </section>
+
+  <section class="ax-card" id="table">
+    <h2>Values behind the chart</h2>
+    <div class="ax-scroll">
+      <table class="ax-t" data-source="series" data-row-key="series">
+        <thead data-draw="thead"></thead>
+        <tbody data-draw="tbody"></tbody>
+      </table>
+    </div>
+    <p class="ax-note">Italic values are estimates or read off an AACN chart.</p>
+    <h3 class="ax-foothead" id="notes-head">* Notes on estimated and chart-read values in this view</h3>
+    <ul class="ax-foot" data-draw="footnotes" data-source="aacn"></ul>
+  </section>
+
+  <details id="definitions">
+    <summary>Definitions and caveats</summary>
+    <p><b>Source:</b> AACN's annual survey of schools offering baccalaureate and higher nursing degrees, as published for free in press releases, "Highlights" one-pagers, the Annual State of the Schools section of AACN annual reports, and fact sheets. Schools that don't respond aren't counted, so totals are for responding schools only (see Responding schools and Response rate). AACN does not survey associate-degree (ADN) programs.</p>
+    <p><b>Enrollment</b> is the fall census of that year. <b>Graduates</b> are counted from August 1 of the previous year to July 31 of the survey year. <b>Programs</b> are programs at responding schools.</p>
+    <p><b>Yearly % change</b> is AACN's own figure, which compares only schools that reported in both years. It won't match the difference between two published totals. <b>Applications turned away</b> counts qualified applications, not people; one applicant may be turned away by several schools and admitted elsewhere.</p>
+    <p><b>RN-to-BSN share</b> is RN-to-BSN students (or graduates) as a percent of all baccalaureate students (or graduates), entry-level plus RN-to-BSN, worked out on this page from the published totals.</p>
+    <p><b>Confirmation:</b> every filled point appears in an AACN document. Estimates (hollow, marked *) fill RN-to-BSN enrollment years where AACN printed only a % change or a change in students: each starts from a published count and applies AACN's own figures, as the notes under the table explain. Because AACN's % changes compare only schools reporting both years, the estimates are approximate. Chart-read values come from AACN bar charts whose years were matched by position. Counts for fall 2006–2019 come from the "Annual State of the Schools" section of each AACN annual report; fall 2015 isn't publicly available, and 2007 RN-to-BSN enrollment wasn't printed (both are estimated for RN-to-BSN only). Fewer schools responded in earlier years (see Responding schools), so early totals undercount more than recent ones. From fall 2020 on, AACN also publishes a standard Highlights table every year.</p>
+    <p><b>Pairing with the RN Survey Explorer:</b> NSSRN counts licensed RNs enrolled toward a BSN; AACN counts students at responding schools. Expect the levels to differ, and compare direction rather than size.</p>
+  </details>
+</div>
+
+<script>
+{
+const YEARS = d3.range(2002, 2026);
+const PROGRAMS = ['Entry-level BSN', 'RN-to-BSN', "Master's", 'DNP', 'PhD'];
+const SHARE_LINES = ['RN-to-BSN share of baccalaureate students', 'RN-to-BSN share of baccalaureate graduates'];
+const Y0 = 2002, Y1 = 2025;
+const DEF = {measure: 'enrollment', scale: 'lin'};
+const range = () => { const p = dash.params(); let a = +p.from || Y0, b = +p.to || Y1; a = Math.max(Y0, Math.min(Y1, a)); b = Math.max(a, Math.min(Y1, b)); return [a, b]; };
+const LABEL = {enrollment: 'Students enrolled', graduates: 'Graduates', programs: 'Programs offered', pct_change: 'Yearly enrollment change (same schools)', turned_away: 'Qualified applications turned away', rn_share: 'RN-to-BSN share of baccalaureate students and graduates', schools: 'Schools responding to the survey', response_rate: 'Survey response rate'};
+const WORDS = {enrollment: 'students', graduates: 'graduates', programs: 'programs', turned_away: 'qualified applications turned away', rn_share: '', schools: 'schools responding', response_rate: 'of schools responding'};
+const QLABEL = {V: '', C: 'read off chart*', E: 'estimate*'};
+const P = () => Object.assign({}, DEF, dash.params());
+const isPct = (m) => m === 'pct_change' || m === 'rn_share' || m === 'response_rate';
+const canLog = (m) => !isPct(m);
+window.axHidden = window.axHidden || new Set();
+const worst = (a, b) => (a === 'E' || b === 'E') ? 'E' : (a === 'C' || b === 'C') ? 'C' : 'V';
+
+dash.calc('series', {
+  inputs: ['aacn'],
+  title: 'Lines on the chart',
+  description: 'Picks the chosen measure from the AACN file, one row per program with a column per year; the RN-to-BSN share divides RN-to-BSN by entry-level plus RN-to-BSN.',
+  fn: (aacn) => {
+    const p = P(), m = p.measure, [lo, hi] = range();
+    const ok = (r) => +r.year >= lo && +r.year <= hi;
+    const blank = (s) => { const row = {series: s}; for (const y of YEARS) { row['y' + y] = null; row['q' + y] = null; } return row; };
+    if (m === 'rn_share') {
+      const pick = (metric, prog) => new Map(aacn.filter((r) => r.metric === metric && r.program === prog && ok(r)).map((r) => [+r.year, r]));
+      return [['enrollment', SHARE_LINES[0]], ['graduates', SHARE_LINES[1]]].map(([metric, name]) => {
+        const rn = pick(metric, 'RN-to-BSN'), bs = pick(metric, 'Entry-level BSN'), row = blank(name);
+        for (const y of YEARS) {
+          const a = rn.get(y), b = bs.get(y);
+          if (a && b) { row['y' + y] = Math.round(+a.value / (+a.value + +b.value) * 1000) / 10; row['q' + y] = worst(a.quality, b.quality); }
+        }
+        return row;
+      }).filter((row) => YEARS.some((y) => row['y' + y] != null));
+    }
+    const hide = Array.isArray(p.hide) ? p.hide : [];
+    const names = (m === 'schools' || m === 'response_rate') ? ['Responding schools'] : PROGRAMS.filter((s) => !hide.includes(s));
+    return names.map((s) => {
+      const row = blank(s);
+      for (const r of aacn) if (r.metric === m && r.program === s && ok(r)) { row['y' + r.year] = +r.value; row['q' + r.year] = r.quality; }
+      return row;
+    }).filter((row) => YEARS.some((y) => row['y' + y] != null));
+  }
+});
+
+const enc = (t) => String(t).replace(/[%&=]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+const fmt = (v, m) => v == null ? '–' : m === 'pct_change' ? (v > 0 ? '+' : '') + v.toFixed(1) + '%' : isPct(m) ? v.toFixed(1) + '%' : Math.round(v).toLocaleString('en-US');
+const short = (v, m) => isPct(m) ? (m === 'pct_change' && v > 0 ? '+' : '') + v + '%' : d3.format('~s')(v);
+const colorFor = (s, i) => {
+  const a = PROGRAMS.indexOf(s), b = SHARE_LINES.indexOf(s);
+  const idx = a >= 0 ? a : b >= 0 ? [1, 3][b] : i;
+  return dash.colors[idx % dash.colors.length];
+};
+const yearsIn = (rows) => YEARS.filter((y) => rows.some((r) => r['y' + y] != null));
+
+// ---- controls: listen, and set aria/disabled/checked only
+for (const [id, key] of [['seg-measure', 'measure'], ['seg-scale', 'scale']]) document.querySelectorAll('#' + id + ' button').forEach((b) =>
+  b.addEventListener('click', () => { if (key === 'measure') window.axHidden.clear(); dash.setParams({[key]: b.dataset.v}); }));
+
+// ---- year range slider (two thumbs on one track)
+const yrFrom = document.getElementById('yr-from'), yrTo = document.getElementById('yr-to');
+const placeFill = (a, b) => {
+  document.querySelectorAll('#range-fill').forEach((f) => {
+    const fa = (a - Y0) / (Y1 - Y0), fb = (b - Y0) / (Y1 - Y0);
+    f.style.left = `calc(${fa * 100}% + ${10 - 20 * fa}px)`;
+    f.style.right = 'auto';
+    f.style.width = `calc(${(fb - fa) * 100}% - ${20 * (fb - fa)}px)`;
+  });
+  if (yrFrom) yrFrom.style.zIndex = a >= Y1 - 1 ? '3' : '2';
+  if (yrTo) yrTo.style.zIndex = '2';
+};
+window.axRange = null;
+if (yrFrom && yrTo) {
+  const onInput = (ev) => {
+    let a = +yrFrom.value, b = +yrTo.value;
+    if (a > b) { if (ev.target === yrFrom) { yrFrom.value = String(b); a = b; } else { yrTo.value = String(a); b = a; } }
+    window.axRange = [a, b];
+    placeFill(a, b);
+    dash.draw('rangelabel');
+  };
+  const onChange = () => {
+    const a = +yrFrom.value, b = +yrTo.value;
+    window.axRange = null;
+    dash.setParams({from: a === Y0 ? null : a, to: b === Y1 ? null : b});
+  };
+  for (const el of [yrFrom, yrTo]) { el.addEventListener('input', onInput); el.addEventListener('change', onChange); }
+}
+const hiddenNow = () => { const h = dash.params().hide; return Array.isArray(h) ? h : []; };
+const setHide = (h) => dash.setParams({hide: h.length ? h : null});
+window.axToggleProg = (s) => {
+  const h = hiddenNow();
+  if (h.includes(s)) setHide(h.filter((x) => x !== s));
+  else if (PROGRAMS.filter((x) => !h.includes(x)).length > 1) setHide([...h, s]);
+};
+document.querySelectorAll('#prog-chips .ax-chip').forEach((b) => b.addEventListener('click', () => window.axToggleProg(b.dataset.p)));
+document.querySelectorAll('#prog-chips .ax-only').forEach((b) => b.addEventListener('click', () => setHide(PROGRAMS.filter((x) => x !== b.dataset.p))));
+document.querySelectorAll('#prog-all').forEach((b) => b.addEventListener('click', () => setHide([])));
+document.querySelectorAll('#reset').forEach((b) => b.addEventListener('click', () => { window.axHidden.clear(); dash.resetParams(); }));
+
+dash.onData(() => {
+  const p = P();
+  document.querySelectorAll('#seg-measure button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === p.measure)));
+  document.querySelectorAll('#seg-scale button').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.v === (canLog(p.measure) ? p.scale : 'lin')));
+    b.disabled = !canLog(p.measure);
+  });
+  if (!window.axRange && yrFrom && yrTo) {
+    const [a, b] = range();
+    yrFrom.value = String(a); yrTo.value = String(b);
+    placeFill(a, b);
+  }
+  const h = Array.isArray(p.hide) ? p.hide : [], byProg = !['rn_share', 'schools', 'response_rate'].includes(p.measure);
+  document.querySelectorAll('#prog-chips .ax-chip').forEach((b) => { b.setAttribute('aria-pressed', String(!h.includes(b.dataset.p))); b.disabled = !byProg; });
+  document.querySelectorAll('#prog-chips .ax-only, #prog-all').forEach((b) => { b.disabled = !byProg; });
+});
+
+// ---- drawings
+dash.draw('charttitle', (el) => {
+  const p = P();
+  el.textContent = LABEL[p.measure] + (p.measure === 'pct_change' ? ', vs. the year before' : '') + ', United States';
+});
+
+dash.draw('legend', (box) => {
+  const d = dash.data('series');
+  if (d.status !== 'ok') { box.replaceChildren(); return; }
+  box.replaceChildren(...d.data.map((r, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    const sw = document.createElement('i'); sw.style.background = colorFor(r.series, i);
+    b.append(sw, document.createTextNode(r.series));
+    b.setAttribute('aria-pressed', 'true');
+    if (PROGRAMS.includes(r.series)) { b.title = 'Hide ' + r.series; b.onclick = () => window.axToggleProg(r.series); }
+    else b.style.cursor = 'default';
+    return b;
+  }));
+});
+
+dash.draw('chart', (el) => {
+  const d = dash.data('series'), p = P(), m = p.measure;
+  if (d.status === 'error') { el.textContent = 'The AACN figures failed to load.'; return; }
+  if (d.status !== 'ok') { el.textContent = '—'; return; }
+  const rows = d.data.map((r, i) => ({...r, color: colorFor(r.series, i)})).filter((r) => !window.axHidden.has(r.series));
+  el.replaceChildren();
+  if (!rows.length) { el.textContent = 'No published figures for this measure in the chosen years. Widen the Years range.'; return; }
+  const W = el.clientWidth || 600, H = Math.max(320, Math.min(440, W * 0.55)), narrow = W < 520;
+  const pts = rows.map((r) => ({...r, pts: YEARS.map((y) => ({year: y, v: r['y' + y], q: r['q' + y]})).filter((q) => q.v != null)}));
+  const all = pts.flatMap((r) => r.pts);
+  const yrs = range();
+  if (yrs[0] === yrs[1]) { yrs[0] -= 1; yrs[1] += 1; }
+  const lo = d3.min(all, (q) => q.v), hi = d3.max(all, (q) => q.v);
+  const log = canLog(m) && p.scale === 'log' && lo > 0;
+  let y, ticks;
+  if (log) {
+    y = d3.scaleLog().domain([lo / 1.5, hi * 1.5]).range([H - 28, 10]);
+    const [a, b] = y.domain(); let c = [];
+    for (let k = Math.floor(Math.log10(a)); k <= Math.ceil(Math.log10(b)); k++) for (const f of [1, 2, 5]) { const t = f * 10 ** k; if (t >= a && t <= b) c.push(t); }
+    if (c.length > (narrow ? 5 : 9)) c = c.filter((t) => Math.log10(t) % 1 === 0);
+    ticks = c;
+  } else {
+    const dlo = m === 'response_rate' ? Math.min(lo - 2, 85) : Math.min(0, lo * 1.1);
+    y = d3.scaleLinear().domain([dlo, hi * 1.08]).nice().range([H - 28, 10]);
+    ticks = y.ticks(narrow ? 4 : 6);
+  }
+  const probe = d3.select(el).append('svg').attr('height', 0);
+  const tw = d3.max(ticks, (t) => probe.append('text').style('font-size', 'var(--cds-font-size-caption)').text(short(t, m)).node().getComputedTextLength()) || 30;
+  probe.remove();
+  const labelW = narrow ? 0 : Math.min(170, d3.max(pts, (r) => r.series.length) * 7 + 12);
+  const ml = tw + 12, mr = labelW + 12;
+  const xt = d3.scaleLinear().domain(yrs).range([ml + 8, W - mr - 8]);
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+    .attr('aria-label', `${LABEL[m]} by program, ${yrs[0]} to ${yrs[1]}`);
+  svg.append('g').attr('class', 'grid').selectAll('line').data(ticks).join('line')
+    .attr('x1', ml).attr('x2', W - mr).attr('y1', (t) => y(t)).attr('y2', (t) => y(t));
+  if (!log && y.domain()[0] < 0) svg.append('line').attr('x1', ml).attr('x2', W - mr).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-reference)');
+  svg.append('g').attr('transform', `translate(${ml},0)`).call(d3.axisLeft(y).tickValues(ticks).tickFormat((t) => short(t, m)).tickSize(0)).call((g) => g.select('.domain').remove());
+  const span = yrs[1] - yrs[0];
+  const step = span <= 6 ? 1 : narrow ? (span > 12 ? 5 : 3) : (span > 14 ? 2 : 1);
+  const xticks = d3.range(yrs[0], yrs[1] + 1).filter((t) => (yrs[1] - t) % step === 0);
+  svg.append('g').attr('transform', `translate(0,${H - 28})`).call(d3.axisBottom(xt).tickValues(xticks).tickFormat(d3.format('d')).tickSizeOuter(0));
+  for (const r of pts) {
+    const g = svg.append('g');
+    r.pts.forEach((q, i) => {
+      if (!i) return;
+      const a = r.pts[i - 1];
+      g.append('line').attr('x1', xt(a.year)).attr('y1', y(a.v)).attr('x2', xt(q.year)).attr('y2', y(q.v))
+        .style('stroke', r.color).attr('stroke-width', 2).attr('stroke-dasharray', q.year - a.year > 1 ? '4 5' : null).attr('opacity', q.year - a.year > 1 ? 0.7 : 1);
+    });
+    g.selectAll('circle').data(r.pts).join('circle').attr('cx', (q) => xt(q.year)).attr('cy', (q) => y(q.v)).attr('r', 4.5)
+      .style('stroke', r.color).attr('stroke-width', 2).style('fill', (q) => q.q === 'V' ? r.color : 'var(--color-panel)');
+  }
+  if (!narrow) {
+    const ends = pts.filter((r) => r.pts.length).map((r) => ({r, yy: y(r.pts[r.pts.length - 1].v)})).sort((a, b) => a.yy - b.yy);
+    for (let i = 1; i < ends.length; i++) if (ends[i].yy - ends[i - 1].yy < 14) ends[i].yy = ends[i - 1].yy + 14;
+    svg.append('g').selectAll('text').data(ends).join('text').attr('x', (e) => xt(e.r.pts[e.r.pts.length - 1].year) + 9).attr('y', (e) => e.yy + 4)
+      .style('fill', 'var(--color-fg)').style('font-size', 'var(--cds-font-size-caption)').text((e) => e.r.series.replace('RN-to-BSN share of baccalaureate ', 'Share of '));
+  }
+  const tip = document.createElement('div'); tip.className = 'ax-tip'; tip.hidden = true; el.append(tip);
+  const rule = svg.append('line').attr('y1', 10).attr('y2', H - 28).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '3 3').attr('opacity', 0);
+  const have = yearsIn(pts);
+  svg.append('rect').attr('x', ml).attr('y', 0).attr('width', Math.max(0, W - ml - mr)).attr('height', H).style('fill', 'transparent')
+    .on('pointermove', (ev) => {
+      const [px] = d3.pointer(ev);
+      const yr = have.reduce((a, b) => Math.abs(xt(b) - px) < Math.abs(xt(a) - px) ? b : a);
+      rule.attr('x1', xt(yr)).attr('x2', xt(yr)).attr('opacity', 1);
+      const t = document.createElement('table');
+      const hc = t.insertRow().insertCell(); hc.colSpan = 3; hc.textContent = yr; hc.style.fontWeight = '600';
+      for (const r of pts.slice().sort((a, b) => (b['y' + yr] ?? -1e9) - (a['y' + yr] ?? -1e9))) {
+        if (r['y' + yr] == null) continue;
+        const tr = t.insertRow();
+        const c0 = tr.insertCell(); const sw = document.createElement('i'); sw.style.cssText = `display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;background:${r.color}`; c0.append(sw, r.series);
+        const c1 = tr.insertCell(); c1.className = 'v'; c1.textContent = fmt(r['y' + yr], m);
+        const c2 = tr.insertCell(); c2.style.color = 'var(--cds-text-secondary)'; c2.textContent = QLABEL[r['q' + yr]] || '';
+      }
+      tip.replaceChildren(t); tip.hidden = false;
+      const left = xt(yr) + 14 + tip.offsetWidth > W ? xt(yr) - tip.offsetWidth - 14 : xt(yr) + 14;
+      tip.style.left = Math.max(0, left) + 'px'; tip.style.top = '8px';
+    })
+    .on('pointerleave', () => { tip.hidden = true; rule.attr('opacity', 0); });
+});
+
+dash.draw('thead', (th) => {
+  const d = dash.data('series');
+  if (d.status !== 'ok') { th.replaceChildren(); return; }
+  const tr = document.createElement('tr');
+  const h0 = document.createElement('th'); h0.textContent = 'Line'; h0.dataset.field = 'series'; tr.append(h0);
+  for (const y of yearsIn(d.data)) { const h = document.createElement('th'); h.textContent = y; h.dataset.field = 'y' + y; tr.append(h); }
+  th.replaceChildren(tr);
+});
+
+dash.draw('tbody', (tb) => {
+  const d = dash.data('series'), m = P().measure;
+  if (d.status !== 'ok') { tb.replaceChildren(); return; }
+  const ys = yearsIn(d.data);
+  tb.replaceChildren(...d.data.map((r) => {
+    const tr = document.createElement('tr'); tr.dataset.key = enc(r.series);
+    const c0 = document.createElement('td'); c0.textContent = r.series; tr.append(c0);
+    for (const y of ys) {
+      const c = document.createElement('td'); c.textContent = fmt(r['y' + y], m);
+      if (r['q' + y] && r['q' + y] !== 'V') { c.className = 'soft'; c.title = QLABEL[r['q' + y]]; }
+      tr.append(c);
+    }
+    return tr;
+  }));
+});
+
+dash.draw('rangelabel', (el) => {
+  const [a, b] = window.axRange || range();
+  el.textContent = a === b ? String(a) : `${a}–${b}`;
+});
+
+dash.draw('footnotes', (ul) => {
+  const d = dash.data('aacn'), p = P(), m = p.measure, [lo, hi] = range();
+  if (d.status !== 'ok') { ul.replaceChildren(); return; }
+  const hide = Array.isArray(p.hide) ? p.hide : [];
+  const metrics = m === 'rn_share' ? ['enrollment', 'graduates'] : [m];
+  const progs = m === 'rn_share' ? ['RN-to-BSN', 'Entry-level BSN'] : PROGRAMS.filter((s) => !hide.includes(s)).concat(['Responding schools']);
+  const notes = d.data.filter((r) => r.quality !== 'V' && metrics.includes(r.metric) && progs.includes(r.program) && +r.year >= lo && +r.year <= hi)
+    .sort((a, b) => a.program.localeCompare(b.program) || +a.year - +b.year);
+  if (!notes.length) { const li = document.createElement('li'); li.textContent = 'None: every value in this view is printed in an AACN document.'; ul.replaceChildren(li); return; }
+  ul.replaceChildren(...notes.map((r) => {
+    const li = document.createElement('li');
+    const b = document.createElement('b'); b.textContent = `${r.program}, ${r.year} (${r.quality === 'E' ? 'estimate' : 'read off chart'}): `;
+    li.append(b, document.createTextNode(r.source));
+    return li;
+  }));
+});
+
+dash.draw('takeaway', (el) => {
+  const d = dash.data('series'), m = P().measure;
+  if (d.status !== 'ok' || !d.data.length) { el.textContent = d.status === 'ok' ? 'No published figures for this measure in the chosen years.' : '—'; return; }
+  const b = (r, yr) => { const e = document.createElement('b'); e.dataset.source = 'series'; e.dataset.field = 'y' + yr; e.dataset.where = 'series=' + enc(r.series); e.textContent = fmt(r['y' + yr], m); return e; };
+  const T = (s) => document.createTextNode(s);
+  const tail = ' Switch the measure above, or use the log scale to compare small doctoral programs with large baccalaureate ones.';
+  const last = (r) => [...YEARS].reverse().find((y) => r['y' + y] != null);
+  const first = (r) => YEARS.find((y) => r['y' + y] != null);
+  if (m === 'pct_change') {
+    const yr = Math.max(...d.data.map(last));
+    const rs = d.data.filter((r) => r['y' + yr] != null).sort((a, c) => c['y' + yr] - a['y' + yr]);
+    const hi = rs[0], lo = rs[rs.length - 1];
+    if (rs.length === 1) { el.replaceChildren(T(`In ${yr}, ${hi.series} enrollment changed by `), b(hi, yr), T(' against the year before, among schools reporting both years.' + tail)); return; }
+    el.replaceChildren(T(`In ${yr}, ${hi.series} enrollment changed most (`), b(hi, yr), T(`) and ${lo.series} least (`), b(lo, yr), T(') against the year before, among schools reporting both years.' + tail));
+    return;
+  }
+  const rn = d.data.find((r) => r.series === 'RN-to-BSN' || r.series === SHARE_LINES[0]);
+  const pick = rn && last(rn) !== first(rn) ? rn : d.data.reduce((a, c) => ((c['y' + last(c)] ?? 0) > (a['y' + last(a)] ?? 0) ? c : a));
+  const y1 = last(pick), y0 = first(pick);
+  if (y1 === y0) { el.replaceChildren(T(`${pick.series}: `), b(pick, y1), T(` in ${y1}.` + tail)); return; }
+  const peakY = YEARS.reduce((a, y) => (pick['y' + y] ?? -1) > (pick['y' + a] ?? -1) ? y : a, y0);
+  if (m === 'enrollment' && pick.series === 'RN-to-BSN' && peakY !== y0 && peakY !== y1 && pick['y' + y1] > pick['y' + y0]) {
+    el.replaceChildren(T(`RN-to-BSN enrollment was `), b(pick, y1), T(` in ${y1}, below its ${peakY} peak of `), b(pick, peakY), T(` and above the `), b(pick, y0), T(` enrolled in ${y0}.` + tail));
+    return;
+  }
+  const v1 = pick['y' + y1], v0 = pick['y' + y0];
+  const dir = v1 > v0 ? 'up from' : v1 < v0 ? 'down from' : 'level with';
+  if (m === 'schools') { el.replaceChildren(b(pick, y1), T(` schools answered AACN's survey in ${y1}, ${dir} `), b(pick, y0), T(` in ${y0}.` + tail)); return; }
+  if (m === 'response_rate') { el.replaceChildren(b(pick, y1), T(` of the schools AACN surveyed responded in ${y1}, against `), b(pick, y0), T(` in ${y0}.` + tail)); return; }
+  el.replaceChildren(T(`${pick.series}${WORDS[m] ? ' ' + WORDS[m] : ''}: `), b(pick, y1), T(` in ${y1}, ${dir} `), b(pick, y0), T(` in ${y0}.` + tail));
+});
+}
+</script>
