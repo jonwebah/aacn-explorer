@@ -85,6 +85,13 @@
       </div>
     </div>
     <div class="ax-row">
+      <span class="ax-lab">View</span>
+      <div class="ax-seg" id="seg-view" role="group" aria-label="View">
+        <button type="button" data-v="values" aria-pressed="true">Values</button>
+        <button type="button" data-v="growth" aria-pressed="false">Cumulative growth since first year</button>
+      </div>
+    </div>
+    <div class="ax-row">
       <span class="ax-lab">Years</span>
       <div class="ax-range" id="year-range">
         <div class="ax-range-track"></div>
@@ -112,7 +119,7 @@
     <h2 data-draw="charttitle">—</h2>
     <div class="ax-legend" data-draw="legend"></div>
     <div class="ax-fig" data-draw="chart" data-source="series"></div>
-    <p class="ax-note">Filled points come straight from an AACN table or press release. Hollow points are estimates* worked out from AACN's published counts and % changes, or values read off an AACN chart; the notes under the table explain each one. Drag the Years slider to narrow the range. Dashed stretches cross years with no published figure. Use Programs above to show a subset or one program alone; clicking a legend entry also hides that program.</p>
+    <p class="ax-note">Filled points come straight from an AACN table or press release. Hollow points are estimates* worked out from AACN's published counts and % changes, or values read off an AACN chart; the notes under the table explain each one. Drag the Years slider to narrow the range. In the cumulative growth view, each line shows its % change since its first year inside the range (its base year, listed in the table), so moving the left handle re-bases every line. Dashed stretches cross years with no published figure. Use Programs above to show a subset or one program alone; clicking a legend entry also hides that program.</p>
   </section>
 
   <section class="ax-card" id="table">
@@ -147,12 +154,15 @@ const SHARE_LINES = ['RN-to-BSN share of baccalaureate students', 'RN-to-BSN sha
 const Y0 = 2002, Y1 = 2025;
 const DEF = {measure: 'enrollment', scale: 'lin'};
 const range = () => { const p = dash.params(); let a = +p.from || Y0, b = +p.to || Y1; a = Math.max(Y0, Math.min(Y1, a)); b = Math.max(a, Math.min(Y1, b)); return [a, b]; };
-const LABEL = {enrollment: 'Students enrolled', graduates: 'Graduates', programs: 'Programs offered', pct_change: 'Yearly enrollment change (same schools)', turned_away: 'Qualified applications turned away', rn_share: 'RN-to-BSN share of baccalaureate students and graduates', schools: 'Schools responding to the survey', response_rate: 'Survey response rate'};
+const LABEL = {enrollment: 'Students enrolled', graduates: 'Graduates', programs: 'Programs offered', pct_change: 'Yearly enrollment change (same schools)', turned_away: 'Qualified applications turned away', rn_share: 'RN-to-BSN share of baccalaureate students and graduates', schools: 'Schools responding to the survey', response_rate: 'Survey response rate', growth: 'Cumulative growth since first year'};
 const WORDS = {enrollment: 'students', graduates: 'graduates', programs: 'programs', turned_away: 'qualified applications turned away', rn_share: '', schools: 'schools responding', response_rate: 'of schools responding'};
 const QLABEL = {V: '', C: 'read off chart*', E: 'estimate*'};
 const P = () => Object.assign({}, DEF, dash.params());
-const isPct = (m) => m === 'pct_change' || m === 'rn_share' || m === 'response_rate';
+const isPct = (m) => m === 'pct_change' || m === 'rn_share' || m === 'response_rate' || m === 'growth';
 const canLog = (m) => !isPct(m);
+const canGrow = (m) => !isPct(m);
+const growthOn = (p) => p.view === 'growth' && canGrow(p.measure);
+const eff = (p) => growthOn(p) ? 'growth' : p.measure;
 window.axHidden = window.axHidden || new Set();
 const worst = (a, b) => (a === 'E' || b === 'E') ? 'E' : (a === 'C' || b === 'C') ? 'C' : 'V';
 
@@ -177,17 +187,29 @@ dash.calc('series', {
     }
     const hide = Array.isArray(p.hide) ? p.hide : [];
     const names = (m === 'schools' || m === 'response_rate') ? ['Responding schools'] : PROGRAMS.filter((s) => !hide.includes(s));
-    return names.map((s) => {
+    const out = names.map((s) => {
       const row = blank(s);
       for (const r of aacn) if (r.metric === m && r.program === s && ok(r)) { row['y' + r.year] = +r.value; row['q' + r.year] = r.quality; }
       return row;
     }).filter((row) => YEARS.some((y) => row['y' + y] != null));
+    if (!growthOn(p)) return out;
+    // cumulative growth: each line indexed to its first year inside the chosen range
+    return out.map((row) => {
+      const by = YEARS.find((y) => row['y' + y] != null), bv = row['y' + by], bq = row['q' + by];
+      const g = {series: row.series, base: by};
+      for (const y of YEARS) {
+        const v = row['y' + y];
+        g['y' + y] = v == null || !bv ? null : Math.round((v / bv - 1) * 1000) / 10;
+        g['q' + y] = v == null ? null : worst(row['q' + y], bq);
+      }
+      return g;
+    });
   }
 });
 
 const enc = (t) => String(t).replace(/[%&=]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
-const fmt = (v, m) => v == null ? '–' : m === 'pct_change' ? (v > 0 ? '+' : '') + v.toFixed(1) + '%' : isPct(m) ? v.toFixed(1) + '%' : Math.round(v).toLocaleString('en-US');
-const short = (v, m) => isPct(m) ? (m === 'pct_change' && v > 0 ? '+' : '') + v + '%' : d3.format('~s')(v);
+const fmt = (v, m) => v == null ? '–' : (m === 'pct_change' || m === 'growth') ? (v > 0 ? '+' : '') + v.toFixed(1) + '%' : isPct(m) ? v.toFixed(1) + '%' : Math.round(v).toLocaleString('en-US');
+const short = (v, m) => isPct(m) ? ((m === 'pct_change' || m === 'growth') && v > 0 ? '+' : '') + v + '%' : d3.format('~s')(v);
 const colorFor = (s, i) => {
   const a = PROGRAMS.indexOf(s), b = SHARE_LINES.indexOf(s);
   const idx = a >= 0 ? a : b >= 0 ? [1, 3][b] : i;
@@ -196,7 +218,7 @@ const colorFor = (s, i) => {
 const yearsIn = (rows) => YEARS.filter((y) => rows.some((r) => r['y' + y] != null));
 
 // ---- controls: listen, and set aria/disabled/checked only
-for (const [id, key] of [['seg-measure', 'measure'], ['seg-scale', 'scale']]) document.querySelectorAll('#' + id + ' button').forEach((b) =>
+for (const [id, key] of [['seg-measure', 'measure'], ['seg-scale', 'scale'], ['seg-view', 'view']]) document.querySelectorAll('#' + id + ' button').forEach((b) =>
   b.addEventListener('click', () => { if (key === 'measure') window.axHidden.clear(); dash.setParams({[key]: b.dataset.v}); }));
 
 // ---- year range slider (two thumbs on one track)
@@ -243,8 +265,12 @@ dash.onData(() => {
   const p = P();
   document.querySelectorAll('#seg-measure button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === p.measure)));
   document.querySelectorAll('#seg-scale button').forEach((b) => {
-    b.setAttribute('aria-pressed', String(b.dataset.v === (canLog(p.measure) ? p.scale : 'lin')));
-    b.disabled = !canLog(p.measure);
+    b.setAttribute('aria-pressed', String(b.dataset.v === (canLog(eff(p)) ? p.scale : 'lin')));
+    b.disabled = !canLog(eff(p));
+  });
+  document.querySelectorAll('#seg-view button').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.v === (growthOn(p) ? 'growth' : 'values')));
+    b.disabled = !canGrow(p.measure);
   });
   if (!window.axRange && yrFrom && yrTo) {
     const [a, b] = range();
@@ -259,7 +285,9 @@ dash.onData(() => {
 // ---- drawings
 dash.draw('charttitle', (el) => {
   const p = P();
-  el.textContent = LABEL[p.measure] + (p.measure === 'pct_change' ? ', vs. the year before' : '') + ', United States';
+  el.textContent = growthOn(p)
+    ? `Cumulative growth in ${LABEL[p.measure].toLowerCase()} since ${range()[0]} (or each line's first year after), United States`
+    : LABEL[p.measure] + (p.measure === 'pct_change' ? ', vs. the year before' : '') + ', United States';
 });
 
 dash.draw('legend', (box) => {
@@ -278,7 +306,7 @@ dash.draw('legend', (box) => {
 });
 
 dash.draw('chart', (el) => {
-  const d = dash.data('series'), p = P(), m = p.measure;
+  const d = dash.data('series'), p = P(), m = eff(p);
   if (d.status === 'error') { el.textContent = 'The AACN figures failed to load.'; return; }
   if (d.status !== 'ok') { el.textContent = '—'; return; }
   const rows = d.data.map((r, i) => ({...r, color: colorFor(r.series, i)})).filter((r) => !window.axHidden.has(r.series));
@@ -365,17 +393,19 @@ dash.draw('thead', (th) => {
   if (d.status !== 'ok') { th.replaceChildren(); return; }
   const tr = document.createElement('tr');
   const h0 = document.createElement('th'); h0.textContent = 'Line'; h0.dataset.field = 'series'; tr.append(h0);
+  if (d.data.length && d.data[0].base != null) { const hb = document.createElement('th'); hb.textContent = 'Base year'; hb.dataset.field = 'base'; tr.append(hb); }
   for (const y of yearsIn(d.data)) { const h = document.createElement('th'); h.textContent = y; h.dataset.field = 'y' + y; tr.append(h); }
   th.replaceChildren(tr);
 });
 
 dash.draw('tbody', (tb) => {
-  const d = dash.data('series'), m = P().measure;
+  const d = dash.data('series'), m = eff(P());
   if (d.status !== 'ok') { tb.replaceChildren(); return; }
   const ys = yearsIn(d.data);
   tb.replaceChildren(...d.data.map((r) => {
     const tr = document.createElement('tr'); tr.dataset.key = enc(r.series);
     const c0 = document.createElement('td'); c0.textContent = r.series; tr.append(c0);
+    if (r.base != null) { const cb = document.createElement('td'); cb.textContent = r.base; tr.append(cb); }
     for (const y of ys) {
       const c = document.createElement('td'); c.textContent = fmt(r['y' + y], m);
       if (r['q' + y] && r['q' + y] !== 'V') { c.className = 'soft'; c.title = QLABEL[r['q' + y]]; }
@@ -408,7 +438,7 @@ dash.draw('footnotes', (ul) => {
 });
 
 dash.draw('takeaway', (el) => {
-  const d = dash.data('series'), m = P().measure;
+  const d = dash.data('series'), m = eff(P());
   if (d.status !== 'ok' || !d.data.length) { el.textContent = d.status === 'ok' ? 'No published figures for this measure in the chosen years.' : '—'; return; }
   const b = (r, yr) => { const e = document.createElement('b'); e.dataset.source = 'series'; e.dataset.field = 'y' + yr; e.dataset.where = 'series=' + enc(r.series); e.textContent = fmt(r['y' + yr], m); return e; };
   const T = (s) => document.createTextNode(s);
@@ -421,6 +451,12 @@ dash.draw('takeaway', (el) => {
     const hi = rs[0], lo = rs[rs.length - 1];
     if (rs.length === 1) { el.replaceChildren(T(`In ${yr}, ${hi.series} enrollment changed by `), b(hi, yr), T(' against the year before, among schools reporting both years.' + tail)); return; }
     el.replaceChildren(T(`In ${yr}, ${hi.series} enrollment changed most (`), b(hi, yr), T(`) and ${lo.series} least (`), b(lo, yr), T(') against the year before, among schools reporting both years.' + tail));
+    return;
+  }
+  if (m === 'growth') {
+    const g = d.data.find((r) => r.series === 'RN-to-BSN') || d.data[0], gy = last(g);
+    const who = g.series === 'Responding schools' ? 'The number of responding schools' : `${g.series} ${WORDS[P().measure]}`;
+    el.replaceChildren(T(`${who} changed by `), b(g, gy), T(` from ${g.base} to ${gy}. Move the left end of the Years slider to change the starting year.`));
     return;
   }
   const rn = d.data.find((r) => r.series === 'RN-to-BSN' || r.series === SHARE_LINES[0]);

@@ -4,6 +4,7 @@ An interactive explorer of national enrollment data from the **American Associat
 
 You can chart, by program (entry-level BSN, RN-to-BSN, master's, DNP, PhD):
 - **Measures:** enrollment, graduates, program counts, AACN's yearly % change, qualified applications turned away, the RN-to-BSN share of baccalaureate students and graduates, and survey coverage.
+- **Views:** actual values, or cumulative growth since the first year in the chosen range.
 - **Controls:** a year-range slider, a toggle for each program (or "only" one), and a log scale.
 
 The page is one self-contained `index.html` with the data embedded. The same data is also in `data/aacn_national.csv`.
